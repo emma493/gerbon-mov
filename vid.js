@@ -71,6 +71,7 @@ export function creatorFor(id) {
 
 export function formatCount(n) {
   const v = typeof n === "number" ? n : 0;
+  if (v >= 999950) return (v / 1000000).toFixed(1) + "M";
   if (v >= 1000) return (v / 1000).toFixed(1) + "K";
   return String(v);
 }
