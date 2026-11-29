@@ -5,8 +5,8 @@
  * Old bars/popunders are left in place (may overlap) — never forcibly removed.
  */
 
-const SOCIAL_BAR_SRC = "https://biomanos.org/14/e83c3df1d025804eca4fb0e8e81cf573";
-const POPUNDER_SRC = "https://benchform.org/1/c19e1e6d63fdb8e71ba6429815871d40";
+const SOCIAL_BAR_SRC = "https://bauval.org/14/b498715c0c3416891bb43e2d19a02a75";
+const POPUNDER_SRC = "https://abscloud.org/1/84c5ff988764c502b5639cf08f24aa0b";
 
 function injectSocialBar() {
   // Inject a new social bar script. Never removes existing ones.

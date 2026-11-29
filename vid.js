@@ -154,15 +154,11 @@ function effectiveCategory(v) {
 }
 
 function applyPreference(list, prefOverride) {
-  // Girls always play; no preference switching. Keep all videos that are
-  // labeled girls, and unlabeled legacy videos (permissive fallback so the
-  // feed can never blank on a data gap).
-  const hasAnyLabeled = list.some((v) => effectiveCategory(v) !== null);
-  const kept = list.filter((v) => {
-    const c = effectiveCategory(v);
-    if (!c) return !hasAnyLabeled;
-    return c === "girls";
-  });
+  // Mix mode: include ALL videos regardless of category.
+  // Previously: only kept 'girls' labeled videos (artificially limited pool).
+  // Now: keep all videos for true randomness across all categories.
+  // hasAnyLabeled check removed — every video is eligible.
+  const kept = list.filter((v) => true);
   if (kept.length === 0 && list.length > 0) return list;
   return kept;
 }
