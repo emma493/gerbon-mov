@@ -26,11 +26,11 @@
 
     <link rel="image_src" href="https://gerbonmovies.site/preview.png" />
     <meta name="description"
-        content="Gerbon Movies delivers viral trending short videos and creator clips optimized for your phone and tablet. Swipe through an endless stream of fresh entertainment, discover top creators, and browse daily trending clips. Gerbon Movies — your home for short-form video." />
+        content="Gerbon Movies - Watch viral trending short videos and clips optimized for phone and tablet. Your home for endless entertainment, viral videos, and creator content. Gerbon Movies - short-form video platform." />
     <meta name="rating" content="general" />
     <meta name="theme-color" content="#FF2B55" />
     <meta name="color-scheme" content="dark" />
-    <meta name="application-name" content="Gerbon Movies" />
+    <meta name="application-name" content="Gerbon Movies - Short Video Platform" />
     <link rel="canonical" href="https://gerbonmovies.site/" />
     <link rel="alternate" href="https://gerbonmovies.site/" hreflang="en" />
     <link rel="alternate" href="https://gerbonmovies.site/" hreflang="x-default" />
@@ -41,7 +41,7 @@
     <link rel="shortcut icon" href="favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gerbon Movies","url":"https://gerbonmovies.site/","potentialAction":{"@type":"SearchAction","target":"https://gerbonmovies.site/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://gerbonmovies.site/","name":"Home","position":1},{"@type":"ListItem","item":"https://gerbonmovies.site/discover/","name":"Discover","position":2},{"@type":"ListItem","item":"https://gerbonmovies.site/trending/","name":"Trending","position":3}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://gerbonmovies.site/","name":"Home","position":1}]}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Gerbon Movies","url":"https://gerbonmovies.site/","logo":"https://gerbonmovies.site/logo.png","sameAs":["https://www.facebook.com/gerbonmovies"]}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Gerbon Movies Video Feed","description":"Endless short videos and trending clips from Gerbon Movies. Swipe through viral creator videos optimized for phone and tablet.","thumbnailUrl":"https://gerbonmovies.site/preview.png","uploadDate":"2026-10-21T00:00:00Z","contentUrl":"https://gerbonmovies.site/","publisher":{"@type":"Organization","name":"Gerbon Movies","url":"https://gerbonmovies.site/"}}</script>
     <meta name="mobile-web-app-capable" content="yes" />
@@ -81,9 +81,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/features/menu.css" />
-    <link rel="stylesheet" href="css/features/discover.css" />
     <link rel="stylesheet" href="css/features/feed.css" />
-    <link rel="stylesheet" href="css/features/trending.css" />
     <link rel="stylesheet" href="css/features/player.css" />
     <link rel="stylesheet" href="css/features/telegram.css" />
     <link rel="stylesheet" href="css/features/pwa.css" />
@@ -254,36 +252,40 @@
                 </div>
             </div>
         </main>
-        <nav class="ntok-chrome fixed bottom-0 left-0 right-0 z-50 flex items-center h-[calc(3rem+env(safe-area-inset-bottom,0px))] bg-black border-t border-white/10 safe-area-pb lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2 lg:rounded-t-xl lg:border-x lg:border-white/10" aria-label="Main navigation">
-            <div class="absolute top-0 h-[2px] bg-white transition-all duration-200 ease-out pointer-events-none" aria-hidden="true" style="width: 101.5px; transform: translateX(1px);">
-            </div>
-            <div class="flex-1 flex items-center justify-around h-full">
-                <a aria-label="Home" aria-current="page" data-tab="true" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white" href="./index.html">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </div>
+
+    <nav class="ntok-chrome fixed bottom-0 left-0 right-0 z-50 flex items-center h-[calc(3rem+env(safe-area-inset-bottom,0px))] bg-black border-t border-white/10 safe-area-pb lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2 lg:rounded-t-xl lg:border-x lg:border-white/10" aria-label="Main navigation">
+        <div class="absolute top-0 h-[2px] bg-white transition-all duration-200 ease-out pointer-events-none" aria-hidden="true" style="width: 101.5px; transform: translateX(1px);">
+        </div>
+        <div class="flex-1 flex items-center justify-around h-full">
+            <a aria-label="Home" aria-current="page" data-tab="true" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white" href="./index.html">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span class="font-medium">Home</span>
+            </a>
+            <a href="https://auctionr.org/4/ba8387d6b4c2fbfa2161c0131a70c4d3" target="_blank" rel="noopener noreferrer" aria-label="Dating" class="group flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50 hover:text-white transition-colors">
+                <span class="livecam-glow" aria-hidden="true" style="position:relative;display:inline-flex;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
-                    <span class="font-medium">Home</span>
-                </a>
-                <a aria-label="Discover" data-tab="true" class="discover-link flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50" href="./discover/">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </span>
+                <span class="font-medium">Dating</span>
+            </a>
+        </div>
+        <div class="flex-1 flex items-center justify-around h-full">
+            <a href="https://auctionr.org/4/ba8387d6b4c2fbfa2161c0131a70c4d3" target="_blank" rel="noopener noreferrer" aria-label="Live Cams" class="group flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50 hover:text-white transition-colors">
+                <span class="livecam-glow" aria-hidden="true" style="position:relative;display:inline-flex;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 7l-7 5 7 5V7z"></path>
+                        <rect x="1" y="5" width="15" height="14" rx="2"></rect>
                     </svg>
-                    <span class="font-medium">Discover</span>
-                </a>
-            </div>
-            <div class="flex-1 flex items-center justify-around h-full">
-                <a href="https://apiguinee.org/4/e84bb2f76bec39a649c3a6f14e4a8f9b" target="_blank" rel="noopener noreferrer" aria-label="Live Cams" class="group flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50 hover:text-white transition-colors">
-                    <span class="livecam-glow" aria-hidden="true" style="position:relative;display:inline-flex;">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M23 7l-7 5 7 5V7z"></path>
-                            <rect x="1" y="5" width="15" height="14" rx="2"></rect>
-                        </svg>
-                    </span>
-                    <span class="font-medium">Live Cams</span>
-                </a>
-                <button id="more-btn" aria-label="More" aria-expanded="false" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50">
+                </span>
+                <span class="font-medium">Live Cams</span>
+            </a>
+            <button id="more-btn" aria-label="More" aria-expanded="false" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[10px] text-white/50">
+                <a href="https://auctionr.org/4/ba8387d6b4c2fbfa2161c0131a70c4d3" target="_blank" rel="noopener noreferrer" style="color: white; text-decoration: none;">
                     <span class="relative">
                         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -292,16 +294,13 @@
                         </svg>
                     </span>
                     <span class="font-medium">More</span>
-                </button>
-            </div>
-        </nav>
-        <div role="region" aria-label="Notifications (F8)" tabindex="-1" style="pointer-events: none;">
-            <ol tabindex="-1" class="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-0 z-[100] flex max-h-screen w-full flex-col p-4 sm:top-auto sm:bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:right-4 sm:flex-col md:max-w-[420px]">
-            </ol>
+                </a>
         </div>
+    </nav>
+    <div role="region" aria-label="Notifications (F8)" tabindex="-1" style="pointer-events: none;">
+        <ol tabindex="-1" class="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-0 z-[100] flex max-h-screen w-full flex-col p-4 sm:top-auto sm:bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:right-4 sm:flex-col md:max-w-[420px]">
+        </ol>
     </div>
-
-    <!-- TikTok-Style Swipe Up Overlay (First-Time Visitors). Ported from
          refs/shortieshub_app_fix/index.html: shown once via
          js/features/guide.js (localStorage hasSeenSwipeTutorial). -->
     <div id="swipe-tutorial-overlay" class="swipe-tutorial-overlay" aria-hidden="true">
@@ -566,3 +565,29 @@
 </html>
 
 
+        < ! - -   S e a r c h   b u t t o n   f a d e   e f f e c t   - - >  
+         < s t y l e >  
+             . s e a r c h - b t n   {  
+                 - - i c o n - c o l o r :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 3 ) ;  
+                 t r a n s i t i o n :   - - i c o n - c o l o r   0 . 3 s   e a s e ;  
+             }  
+ . s e a r c h - b t n : h o v e r   {  
+                 - - i c o n - c o l o r :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 8 ) ;  
+             }  
+ . s e a r c h - b t n   s v g   {  
+                 s t r o k e :   v a r ( - - i c o n - c o l o r )   ! i m p o r t a n t ;  
+             }  
+         < / s t y l e >  
+     <!-- Search button fade effect -->
+    <style>
+      .search-btn {
+        --icon-color: rgba(255, 255, 255, 0);
+        transition: --icon-color 0.3s ease;
+      }
+      .search-btn:hover {
+        --icon-color: rgba(255, 255, 255, 0);
+      }
+      .search-btn svg {
+        stroke: var(--icon-color) !important;
+      }
+    </style>

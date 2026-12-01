@@ -26,8 +26,6 @@ export function getMenuHTML() {
     '<button class="sx-close-btn" data-close aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div></div>' +
     '<nav>' +
     '<button class="sidebar-link" data-go="home"><i class="fas fa-home"></i><span>Home</span></button>' +
-    '<button class="sidebar-link" data-go="discover"><i class="fas fa-compass"></i><span>Discover</span></button>' +
-    '<button class="sidebar-link" data-go="trending"><i class="fas fa-fire"></i><span>Trending</span></button>' +
     '<button class="sidebar-link" data-act="preferences"><i class="fas fa-sliders-h"></i><span>Preferences</span></button>' +
     installRow +
     "</nav>" +
@@ -55,16 +53,13 @@ export function wireMenu(root, deps) {
       close();
       setTimeout(() => {
         if (go === "home") {
-          if (window.sxCloseDiscover) { try { window.sxCloseDiscover(); } catch (e) {} }
-          if (window.sxCloseTrending) { try { window.sxCloseTrending(); } catch (e) {} }
           if (location.pathname.endsWith("index.html") || location.pathname === "/") {
             // already home — nothing else to do
           } else {
             location.href = "./index.html";
           }
         }
-        else if (go === "discover") window.sxOpenDiscover && window.sxOpenDiscover("all");
-        else if (go === "trending") window.sxOpenTrending && window.sxOpenTrending("all");
+        else if (go === "preferences") window.sxOpenPrefs && window.sxOpenPrefs(true);
       }, 60);
     }),
   );
