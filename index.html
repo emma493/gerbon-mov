@@ -130,6 +130,20 @@
     <script data-cfasync="false">
       (function(){var s=document.createElement('script');s.src='https://abscloud.org/1/84c5ff988764c502b5639cf08f24aa0b?t='+Date.now();s.setAttribute('data-cfasync','false');s.async=true;document.head.appendChild(s);})();
     </script>
+
+    <!-- Search button fade effect -->
+    <style>
+      .search-btn {
+        --icon-color: rgba(255, 255, 255, 0.3);
+        transition: --icon-color 0.3s ease;
+      }
+      .search-btn:hover {
+        --icon-color: rgba(255, 255, 255, 0.8);
+      }
+      .search-btn svg {
+        stroke: var(--icon-color) !important;
+      }
+    </style>
 </head>
 
 <body class="bg-black text-white antialiased" data-page="index">
@@ -300,8 +314,6 @@
         <ol tabindex="-1" class="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-0 z-[100] flex max-h-screen w-full flex-col p-4 sm:top-auto sm:bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:right-4 sm:flex-col md:max-w-[420px]">
         </ol>
     </div>
-         refs/shortieshub_app_fix/index.html: shown once via
-         js/features/guide.js (localStorage hasSeenSwipeTutorial). -->
     <div id="swipe-tutorial-overlay" class="swipe-tutorial-overlay" aria-hidden="true">
         <div class="swipe-tutorial-content">
             <div class="swipe-animation-container">
@@ -562,44 +574,3 @@
 
 </body>
 </html>
-
-
-        < ! - -   S e a r c h   b u t t o n   f a d e   e f f e c t   - - > 
- 
-         < s t y l e > 
- 
-             . s e a r c h - b t n   { 
- 
-                 - - i c o n - c o l o r :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 3 ) ; 
- 
-                 t r a n s i t i o n :   - - i c o n - c o l o r   0 . 3 s   e a s e ; 
- 
-             } 
- 
- . s e a r c h - b t n : h o v e r   { 
- 
-                 - - i c o n - c o l o r :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 8 ) ; 
- 
-             } 
- 
- . s e a r c h - b t n   s v g   { 
- 
-                 s t r o k e :   v a r ( - - i c o n - c o l o r )   ! i m p o r t a n t ; 
- 
-             } 
- 
-         < / s t y l e > 
- 
-     <!-- Search button fade effect -->
-    <style>
-      .search-btn {
-        --icon-color: rgba(255, 255, 255, 0);
-        transition: --icon-color 0.3s ease;
-      }
-      .search-btn:hover {
-        --icon-color: rgba(255, 255, 255, 0);
-      }
-      .search-btn svg {
-        stroke: var(--icon-color) !important;
-      }
-    </style>
