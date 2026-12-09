@@ -171,34 +171,67 @@ function hardResetAds() {
 }
 
 /* =====================================================================
-   AD PRESENCE MONITORING: Hard refresh when no ads detected
+   AD PRESENCE MONITORING: Re-inject on missing ads, hard refresh on fetch failure
    ===================================================================== */
 
-let adAbsentCount = 0;
-const AD_ABSENT_THRESHOLD = 3;   // consecutive checks before hard refresh
-const AD_CHECK_INTERVAL_MS = 10000; // check every 10 seconds
-
+/* Check whether at least one ad script tag is currently in the DOM. */
 function adsArePresent() {
   return !!document.querySelector('script[src*="bauval.org"]') ||
          !!document.querySelector('script[src*="abscloud.org"]');
 }
 
-function checkAdsAndRefresh() {
+/* Inject a social bar script and resolve/reject based on load result. */
+function injectSocialBarWithCheck() {
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = SOCIAL_BAR_SRC + "?t=" + Date.now() + "&i=" + socialBarSeq++;
+    s.setAttribute("data-cfasync", "false");
+    s.async = true;
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+/* Inject a popunder script and resolve/reject based on load result. */
+function injectPopunderWithCheck() {
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = POPUNDER_SRC + "?t=" + Date.now() + "&i=" + popunderSeq++;
+    s.setAttribute("data-cfasync", "false");
+    s.async = true;
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+/* On video change: ensure ads are present. If missing, try re-injecting.
+ * If re-injection fails (fetch error), save video state and hard refresh. */
+async function handleAdsOnVideoChange() {
   try {
-    if (adsArePresent()) {
-      adAbsentCount = 0;
+    if (adsArePresent()) return;
+
+    console.log("Ads: no ad scripts detected — attempting re-injection");
+
+    const [socialOk, popunderOk] = await Promise.all([
+      injectSocialBarWithCheck(),
+      injectPopunderWithCheck(),
+    ]);
+
+    if (socialOk || popunderOk) {
+      console.log("Ads: re-injection succeeded (social=" + socialOk +
+        ", popunder=" + popunderOk + ")");
       return;
     }
-    adAbsentCount++;
-    console.log("Ads: ad check #" + adAbsentCount + " — ads present: " + adsArePresent());
-    if (adAbsentCount >= AD_ABSENT_THRESHOLD) {
-      console.log("Ads: No ads detected after " + AD_ABSENT_THRESHOLD +
-        " checks — saving video state and hard refreshing");
-      saveVideoStateBeforeReload();
-      location.reload();
-    }
+
+    console.log("Ads: re-injection failed — saving video state and hard refreshing");
+    saveVideoStateBeforeReload();
+    location.reload();
   } catch (e) {
-    console.warn("Ads: Ad presence check error:", e);
+    console.warn("Ads: ad re-injection error:", e);
+    try { saveVideoStateBeforeReload(); } catch (e2) {}
+    location.reload();
   }
 }
 
@@ -210,9 +243,10 @@ export async function init(ctx) {
   injectSocialBar();
   injectPopunder();
 
-  // On every video change (swipe/scroll): fetch and display a new social bar
-  // and a new popunder. Old ones are never removed — they may overlap.
-  window.addEventListener("sx:video-changed", () => {
+  // On every video change (swipe/scroll): check ads are present; if missing,
+  // try re-injecting. If fetch fails, hard refresh and resume via localStorage.
+  window.addEventListener("sx:video-changed", async () => {
+    try { await handleAdsOnVideoChange(); } catch (e) {}
     try { injectSocialBar(); } catch (e) {}
     try { injectPopunder(); } catch (e) {}
   });
@@ -222,11 +256,6 @@ export async function init(ctx) {
   window.addEventListener("click", () => {
     try { injectPopunder(); } catch (e) {}
   }, { passive: true });
-
-  // Periodically check that ads are still present; if they vanish
-  // (e.g. ad network frequency cap), hard refresh so a fresh page load
-  // re-injects ads and resumes the current video via localStorage.
-  setInterval(checkAdsAndRefresh, AD_CHECK_INTERVAL_MS);
 }
 
 /* =====================================================================
