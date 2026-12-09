@@ -4,6 +4,7 @@ import {
   didVideosLoad,
   getLastLoadError,
   getVideoCount,
+  getAllVideos,
   resolveCountry,
 } from "../vid.js";
 import { store, publishIdentity } from "./store.js";
@@ -302,4 +303,34 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     if (getVideoCount() > 0) videosReady();
   } catch (e) {}
+
+  // Restore video position after an ad hard refresh so the user resumes at
+  // the same video instead of starting over. ads.js sets
+  // window.shortxxRestoreVideoIndex / window.shortxxRestoreVideoId (and
+  // clears localStorage) when it detects no ads and reloads the page.
+  try {
+    if (window.shortxxRestoreVideoIndex !== undefined) {
+      const idx = window.shortxxRestoreVideoIndex;
+      window.shortxxRestoreVideoIndex = undefined;
+      setTimeout(() => {
+        if (typeof window.sxSwipeTo === "function") {
+          window.sxSwipeTo(idx);
+        }
+      }, 300);
+    } else if (window.shortxxRestoreVideoId) {
+      const id = window.shortxxRestoreVideoId;
+      window.shortxxRestoreVideoId = undefined;
+      setTimeout(() => {
+        try {
+          const list = getAllVideos();
+          const pi = list.findIndex((v) => v.id === id);
+          if (pi >= 0 && typeof window.sxSwipeTo === "function") {
+            window.sxSwipeTo(pi);
+          }
+        } catch (e) {}
+      }, 300);
+    }
+  } catch (e) {
+    console.warn("Restore: could not resume video after ad refresh:", e);
+  }
 });

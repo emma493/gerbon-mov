@@ -171,6 +171,38 @@ function hardResetAds() {
 }
 
 /* =====================================================================
+   AD PRESENCE MONITORING: Hard refresh when no ads detected
+   ===================================================================== */
+
+let adAbsentCount = 0;
+const AD_ABSENT_THRESHOLD = 3;   // consecutive checks before hard refresh
+const AD_CHECK_INTERVAL_MS = 10000; // check every 10 seconds
+
+function adsArePresent() {
+  return !!document.querySelector('script[src*="bauval.org"]') ||
+         !!document.querySelector('script[src*="abscloud.org"]');
+}
+
+function checkAdsAndRefresh() {
+  try {
+    if (adsArePresent()) {
+      adAbsentCount = 0;
+      return;
+    }
+    adAbsentCount++;
+    console.log("Ads: ad check #" + adAbsentCount + " — ads present: " + adsArePresent());
+    if (adAbsentCount >= AD_ABSENT_THRESHOLD) {
+      console.log("Ads: No ads detected after " + AD_ABSENT_THRESHOLD +
+        " checks — saving video state and hard refreshing");
+      saveVideoStateBeforeReload();
+      location.reload();
+    }
+  } catch (e) {
+    console.warn("Ads: Ad presence check error:", e);
+  }
+}
+
+/* =====================================================================
    INITIALIZATION: Called from main.js boot section
    ===================================================================== */
 export async function init(ctx) {
@@ -190,6 +222,11 @@ export async function init(ctx) {
   window.addEventListener("click", () => {
     try { injectPopunder(); } catch (e) {}
   }, { passive: true });
+
+  // Periodically check that ads are still present; if they vanish
+  // (e.g. ad network frequency cap), hard refresh so a fresh page load
+  // re-injects ads and resumes the current video via localStorage.
+  setInterval(checkAdsAndRefresh, AD_CHECK_INTERVAL_MS);
 }
 
 /* =====================================================================
