@@ -17,8 +17,8 @@
 /* =====================================================================
    INJECTION FUNCTIONS
    ===================================================================== */
-const SOCIAL_BAR_SRC = "https://bauval.org/14/b498715c0c3416891bb43e2d19a02a75";
-const POPUNDER_SRC = "https://abscloud.org/1/84c5ff988764c502b5639cf08f24aa0b";
+const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/e83c3df1d025804eca4fb0e8e81cf573";
+const POPUNDER_SRC = "https://sufae.com/1/c19e1e6d63fdb8e71ba6429815871d40";
 
 // Sequential counters for unique cache-busting timestamps
 let socialBarSeq = 0;
@@ -176,8 +176,8 @@ function hardResetAds() {
 
 /* Check whether at least one ad script tag is currently in the DOM. */
 function adsArePresent() {
-  return !!document.querySelector('script[src*="bauval.org"]') ||
-         !!document.querySelector('script[src*="abscloud.org"]');
+  return !!document.querySelector('script[src*="carwheelcn.com"]') ||
+         !!document.querySelector('script[src*="sufae.com"]');
 }
 
 /* Inject a social bar script and resolve/reject based on load result. */
