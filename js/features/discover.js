@@ -490,7 +490,7 @@ export async function init(ctx) {
         if (window.sxOpenTrending) window.sxOpenTrending("all");
       } else if (go === "live") {
         location.href =
-          "https://apiguinee.org/4/e84bb2f76bec39a649c3a6f14e4a8f9b";
+          "https://apiguinee.org/4/8e80c1336468206d4635b151118fd90a";
       }
     }),
   );
