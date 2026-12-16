@@ -164,12 +164,7 @@ function hardResetAds() {
   // Step 1: Save video state BEFORE any reload
   saveVideoStateBeforeReload();
 
-  // Step 2: Remove ALL ad-related scripts from DOM
-  const adScripts = document.querySelectorAll('script[src*="bauval.org"],
-    script[src*="abscloud.org"]');
-  adScripts.forEach(s => s.remove());
-
-  // Step 3: Reset failure counters
+  // Step 2: Reset failure counters
   socialBarFailureCount = 0;
   popunderFailureCount = 0;
 
