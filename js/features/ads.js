@@ -17,8 +17,8 @@
 /* =====================================================================
    INJECTION FUNCTIONS
    ===================================================================== */
-const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/e83c3df1d025804eca4fb0e8e81cf573";
-const POPUNDER_SRC = "https://sufae.com/1/c19e1e6d63fdb8e71ba6429815871d40";
+const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/7ef937c347e63f7fdf2ab8e0040184b2";
+const POPUNDER_SRC = "https://sufae.com/1/321f4de98120ecb506e22ebe07347840";
 
 // Sequential counters for unique cache-busting timestamps
 let socialBarSeq = 0;
@@ -37,10 +37,33 @@ function injectSocialBar() {
 function injectPopunder() {
   // Inject a new popunder script. Never removes existing ones.
   const s = document.createElement("script");
-  s.src = POPUNDER_SRC + "?t=" + Date.now() + "&i=" + popunderSeq++;
-  s.setAttribute("data-cfasync", "false");
+  s.src = "//infamous-maximum.com/clD/9m6.b-2b5Kl/SaWOQ/9tNMz/crzkOnT_QmyON/Sd0G3_NYzHME5ENDD/Iw5D";
   s.async = true;
-  document.head.appendChild(s);
+  s.referrerPolicy = 'no-referrer-when-downgrade';
+  const l = document.currentScript || document.scripts[document.scripts.length - 1];
+  l.parentNode.insertBefore(s, l);
+  return s;
+}
+
+function injectInPagePush() {
+  // Inject an in-page push script. Never removes existing ones.
+  const s = document.createElement("script");
+  s.src = "//immensecream.com/bkX.VnsQdyG/ls0GYPW/cJ/De/md9SujZyUIl-k/PeT_c/3hMMzdkX0kMszYM/t/NpzccazgOXTMQkziNtwG";
+  s.async = true;
+  s.referrerPolicy = 'no-referrer-when-downgrade';
+  const l = document.currentScript || document.scripts[document.scripts.length - 1];
+  l.parentNode.insertBefore(s, l);
+  return s;
+}
+
+function injectVideoSlider() {
+  // Inject a video slider script. Never removes existing ones.
+  const s = document.createElement("script");
+  s.src = "//immensecream.com/biXeVSs.dJGslF0cYnWVcU/wecmS9ZutZdUKl/ksP_TQcd3fMtzRko0rNUD-katYNwzPcDzXO/TjQI1YMTwP";
+  s.async = true;
+  s.referrerPolicy = 'no-referrer-when-downgrade';
+  const l = document.currentScript || document.scripts[document.scripts.length - 1];
+  l.parentNode.insertBefore(s, l);
   return s;
 }
 
