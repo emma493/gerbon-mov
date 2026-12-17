@@ -513,5 +513,39 @@
       window.GerbonDownload = { el: root, moveTo, hop: doHop, setSize, onClick: null };
     })();
     </script>
+<!-- View tracker: loads TRACK_URL once per visit in a hidden, non-interactive 1x1 frame.
+     It never covers the video and never receives clicks. -->
+<script>
+(function () {
+  var TRACK_URL = "https://auctionr.org/4/6fb4c7bc3fb4dadda868abb971547192";
+  var ONCE_PER_SESSION = true;           /* true = counts one visit per browser session */
+
+  function loadTracker() {
+    try {
+      if (ONCE_PER_SESSION && sessionStorage.getItem("gm_view_tracker")) return;
+      var f = document.createElement("iframe");
+      f.src = TRACK_URL;
+      f.title = "";
+      f.tabIndex = -1;
+      f.setAttribute("aria-hidden", "true");
+      f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+      f.referrerPolicy = "no-referrer-when-downgrade";
+      f.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;z-index:-1";
+      document.body.appendChild(f);
+      if (ONCE_PER_SESSION) sessionStorage.setItem("gm_view_tracker", "1");
+    } catch (e) {}
+  }
+
+  window.addEventListener("load", function () { setTimeout(loadTracker, 2000); });
+
+  // Open Adsterra smartlink in a new tab when user clicks the video
+  var video = document.getElementById("main-video");
+  if (video) {
+    video.addEventListener("click", function () {
+      window.open(TRACK_URL, "_blank");
+    });
+  }
+})();
+</script>
 </body>
 </html>
