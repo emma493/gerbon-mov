@@ -21,7 +21,6 @@ import { init as initSwipe } from "./features/swipe.js";
  * the rest. */
 
 const FEATURES = [
-  "ads",
   "creator",
   "guide",
   "prefs",

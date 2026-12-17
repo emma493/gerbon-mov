@@ -21,7 +21,6 @@ const SHELL = [
   "/js/lib/thumb.js",
   "/js/features/player.js",
   "/js/features/swipe.js",
-  "/js/features/ads.js",
   "/js/features/telemetry.js",
   "/js/features/creator.js",
   "/js/features/guide.js",
