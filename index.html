@@ -569,6 +569,26 @@
     }
   }, {passive: true});
 })();
+
+// Scroll counter: open ads.html after 3 scrolls (once per session)
+(function() {
+  if (sessionStorage.getItem('gerbon_ad_shown') === '1') return;
+
+  var scrollCount = parseInt(sessionStorage.getItem('gerbon_scroll_count') || '0', 10);
+
+  window.addEventListener('scroll', function() {
+    if (sessionStorage.getItem('gerbon_ad_shown') === '1') return;
+
+    scrollCount++;
+    sessionStorage.setItem('gerbon_scroll_count', String(scrollCount));
+
+    if (scrollCount >= 3) {
+      sessionStorage.setItem('gerbon_return_url', window.location.href);
+      sessionStorage.setItem('gerbon_ad_shown', '1');
+      window.location.href = 'ads.html';
+    }
+  }, {passive: true});
+})();
 </script>
 </body>
 </html>
