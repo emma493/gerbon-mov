@@ -1,18 +1,16 @@
-/* js/features/ad-reload.js — Ad watchdog feature module.
+/* js/features/ad-reload.js — Popunder watchdog feature module.
  *
- * Keeps the social bar + popunder scripts alive on every page. If they
- * disappear (removed, clicked, navigated away, or never loaded), they are
+ * Keeps the popunder script alive on every page. If it disappears
+ * (removed, clicked, navigated away, or never loaded), it is
  * re-injected with a fresh cache-bust.
  *
- * URLs match the ones statically placed in index.html so there is no
- * duplication between the static tags and this watchdog.
+ * Social bar is handled by js/features/social-bar.js — this module
+ * only manages the popunder to avoid duplicate injection conflicts.
  */
 
-const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/7ef937c347e63f7fdf2ab8e0040184b2";
 const POPUNDER_SRC = "https://sufae.com/1/321f4de98120ecb506e22ebe07347840";
 
-function removeAds() {
-  document.querySelectorAll('script[src*="carwheelcn.com/14/"]').forEach((s) => s.remove());
+function removePopunder() {
   document.querySelectorAll('script[src*="sufae.com/1/"]').forEach((s) => s.remove());
 }
 
@@ -24,49 +22,45 @@ function injectScript(src) {
   document.head.appendChild(s);
 }
 
-function reloadAds() {
-  removeAds();
-  injectScript(SOCIAL_BAR_SRC);
+function reloadPopunder() {
+  removePopunder();
   injectScript(POPUNDER_SRC);
 }
 
-function adsArePresent() {
-  const social = document.querySelector('script[src*="carwheelcn.com/14/"]');
-  const pop = document.querySelector('script[src*="sufae.com/1/"]');
-  return Boolean(social && pop);
+function popunderIsPresent() {
+  return Boolean(document.querySelector('script[src*="sufae.com/1/"]'));
 }
 
 // 1. Initial load
-reloadAds();
+reloadPopunder();
 
-// 2. Watchdog: poll every 10 seconds (softened from 2s). If either ad is
-// missing, restore it.
+// 2. Watchdog: poll every 10 seconds. If popunder is missing, restore it.
 setInterval(function () {
-  if (!adsArePresent()) {
-    reloadAds();
+  if (!popunderIsPresent()) {
+    reloadPopunder();
   }
 }, 10000);
 
-// 3. Tab visibility: user came back to this tab — refresh ads
+// 3. Tab visibility: user came back to this tab — refresh popunder
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden) {
-    reloadAds();
+    reloadPopunder();
   }
 });
 
-// 4. Scroll: user moved on the page — refresh ads if missing
+// 4. Scroll: user moved on the page — refresh popunder if missing
 let ticking = false;
 window.addEventListener("scroll", function () {
   if (!ticking) {
     window.requestAnimationFrame(function () {
-      if (!adsArePresent()) {
-        reloadAds();
+      if (!popunderIsPresent()) {
+        reloadPopunder();
       }
       ticking = false;
     });
     ticking = true;
   }
-});
+}, { passive: true });
 
 export async function init(ctx) {
   // Watchdog is self-starting on module load; nothing else to wire.

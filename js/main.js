@@ -31,6 +31,7 @@ const FEATURES = [
   "feed",
   "mute",
   "popunder",
+  "social-bar",
   "ad-reload",
   "share",
   "video-title",
