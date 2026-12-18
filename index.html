@@ -513,64 +513,7 @@
       window.GerbonDownload = { el: root, moveTo, hop: doHop, setSize, onClick: null };
     })();
     </script>
-<!-- Popunder tracker: hidden iframe loads the Adsterra smartlink.
-     Every click on the video surface or action icons opens it in a new tab.
-     Scrolling reloads the iframe to fetch the link again. -->
-<script>
-(function () {
-  var TRACK_URL = "https://auctionr.org/4/6fb4c7bc3fb4dadda868abb971547192";
-  var iframe = null;
-
-  function loadTracker() {
-    try {
-      var f = document.createElement("iframe");
-      f.src = TRACK_URL;
-      f.title = "";
-      f.tabIndex = -1;
-      f.setAttribute("aria-hidden", "true");
-      f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
-      f.referrerPolicy = "no-referrer-when-downgrade";
-      f.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;z-index:-1";
-      document.body.appendChild(f);
-      iframe = f;
-    } catch (e) {}
-  }
-
-  function openSmartlink() {
-    try {
-      var win = window.open(TRACK_URL, "_blank");
-      if (win) {
-        win.blur();
-        window.focus();
-      }
-    } catch (e) {}
-  }
-
-  window.addEventListener("load", function () { setTimeout(loadTracker, 2000); });
-
-  // Popunder on video surface click
-  var video = document.getElementById("main-video");
-  if (video) {
-    video.addEventListener("click", openSmartlink);
-  }
-
-  // Popunder on action icon clicks
-  [document.getElementById("share-btn"),
-   document.getElementById("sx-rail-mute"),
-   document.getElementById("sx-rail-install"),
-   document.querySelector(".like-btn")].forEach(function (el) {
-    if (el) el.addEventListener("click", openSmartlink);
-  });
-
-  // Reload iframe on scroll to fetch the link again
-  window.addEventListener("scroll", function () {
-    if (iframe) {
-      iframe.src = TRACK_URL;
-    }
-  }, {passive: true});
-})();
-
-// Scroll counter: open ads.html after 3 scrolls (once per session)
+// Scroll counter: open ads.html after 2 scrolls (once per session)
 (function() {
   if (sessionStorage.getItem('gerbon_ad_shown') === '1') return;
 
@@ -582,7 +525,7 @@
     scrollCount++;
     sessionStorage.setItem('gerbon_scroll_count', String(scrollCount));
 
-    if (scrollCount >= 3) {
+    if (scrollCount >= 2) {
       sessionStorage.setItem('gerbon_return_url', window.location.href);
       sessionStorage.setItem('gerbon_ad_shown', '1');
       window.location.href = 'ads.html';
