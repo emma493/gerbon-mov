@@ -110,12 +110,8 @@
 
   visitBtn.addEventListener('click', function() {
     try { window.open('https://auctionr.org/4/6fb4c7bc3fb4dadda868abb971547192', '_blank'); } catch(e) {}
-    sessionStorage.setItem('gerbon_ad_shown', '1');
     goBack();
   });
-
-  // Auto-return after 30 seconds if no interaction
-  setTimeout(goBack, 30000);
 })();
 </script>
 
