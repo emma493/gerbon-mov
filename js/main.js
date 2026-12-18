@@ -30,6 +30,7 @@ const FEATURES = [
   "install",
   "feed",
   "mute",
+  "popunder",
   "share",
   "video-title",
   "chrome",
