@@ -517,7 +517,7 @@
 (function() {
   var scrollCount = 0;
 
-  window.addEventListener('scroll', function() {
+  function onScroll() {
     scrollCount++;
 
     if (scrollCount >= 2) {
@@ -525,7 +525,15 @@
       sessionStorage.setItem('gerbon_return_url', window.location.href);
       window.location.href = 'ads.html';
     }
-  }, {passive: true});
+  }
+
+  window.addEventListener('scroll', onScroll, {passive: true});
+
+  // Also listen on the feed container (mobile scrolls inside .snap-feed)
+  var feed = document.querySelector('.snap-feed');
+  if (feed) {
+    feed.addEventListener('scroll', onScroll, {passive: true});
+  }
 })();
 </script>
 </body>
