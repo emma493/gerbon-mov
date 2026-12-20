@@ -9,7 +9,7 @@
  * URL matches the static tag in index.html.
  */
 
-const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/7ef937c347e63f7fdf2ab8e0040184b2";
+const SOCIAL_BAR_SRC = "https://carwheelcn.com/14/928f405c7ec5062e0f3ebff6a331adaf";
 
 let currentSocialBar = null;
 let scrollTicking = false;

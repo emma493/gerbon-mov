@@ -30,7 +30,7 @@ export function getMenuHTML() {
     installRow +
     "</nav>" +
     '<div class="sx-div"></div><nav>' +
-    '<a class="sidebar-link" href="https://apiguinee.org/4/8e80c1336468206d4635b151118fd90a" target="_blank" rel="noopener"><i class="fas fa-video"></i><span>Live Cams</span></a>' +
+    '<a class="sidebar-link" href="https://apiguinee.org/4/6da2bf64a2569530ed9e482e0af1a966" target="_blank" rel="noopener"><i class="fas fa-video"></i><span>Live Cams</span></a>' +
     "</nav></aside>"
   );
 }

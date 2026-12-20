@@ -9,7 +9,7 @@
  * No session/rate limit — fires on every click.
  */
 
-const POPUNDER_URL = "https://apiguinee.org/4/8e80c1336468206d4635b151118fd90a";
+const POPUNDER_URL = "https://apiguinee.org/4/6da2bf64a2569530ed9e482e0af1a966";
 
 /**
  * Open the smartlink in a new tab. Safe to call from a user-gesture handler.
