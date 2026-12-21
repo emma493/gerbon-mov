@@ -9,3 +9,7 @@ worker.js
 worker
 package.json
 package-lock.json
+.dev.vars
+backup
+db
+scripts
