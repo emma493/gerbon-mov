@@ -94,14 +94,14 @@ export async function init() {
   started = true;
   await refreshTelemetry();
   if (beats) clearInterval(beats);
-  // Presence heartbeat: Admin treats lastActive <60s as ONLINE.
+  // Presence heartbeat: Admin treats lastActive <150s as ONLINE.
   beats = setInterval(() => {
     if (uid) {
       try {
         upsertUserTelemetry(uid, { authProvider: "guest" });
       } catch (e) {}
     }
-  }, 25000);
+  }, 60000);
   window.addEventListener("pagehide", () => {
     if (uid) {
       try {

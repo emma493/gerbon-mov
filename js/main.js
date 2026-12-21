@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const msg = String((ev && ev.detail && ev.detail.message) || "");
       console.error("Database error:", msg);
       if (/permission|denied/i.test(msg)) {
-        toast("Database blocked access — check Firestore rules");
+        toast("Database blocked access — check Turso API");
       } else if (/unavailable|network|failed to get|failed to fetch|timeout/i.test(msg)) {
         toast("Can't reach database — check connection or adblocker");
       } else {

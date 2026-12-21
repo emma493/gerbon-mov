@@ -1,53 +1,25 @@
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
-import { getFirestore, initializeFirestore, collection, getDocs, query, where, limit, startAfter, doc, getDoc, setDoc, updateDoc, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-// Firebase Configuration (project: favmonet-db)
-const firebaseConfig = {
-  apiKey: "AIzaSyDcn9_XoHec87DSdfmvW4zPGUGyuK1vUqA",
-  authDomain: "favmonet-db.firebaseapp.com",
-  projectId: "favmonet-db",
-  storageBucket: "favmonet-db.firebasestorage.app",
-  messagingSenderId: "630330299831",
-  appId: "1:630330299831:web:d47d35d35c7c8a2aa30432",
-  measurementId: "G-E3R4VYDCPJ"
-};
-
-// Initialize Firebase App
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-
-// Firebase Analytics (measurementId G-E3R4VYDCPJ) — guarded: ad-blockers
-// or unsupported environments must never break video playback.
-try {
-  getAnalytics(app);
-} catch (e) {
-  console.warn("Analytics init skipped:", e);
+// Default content preference: Girls only ('For You'). Hardcoded — no user
+// preference storage, girls videos always play.
+export function getContentPreference() {
+  return "girls";
 }
 
-// Default Firestore database instance. Auto-detect long polling so networks
-// that kill the SDK's persistent stream (proxies, firewalls, adblockers)
-// transparently fall back to plain request/response instead of going
-// "offline". Falls back to stock init if the option is ever unsupported.
-let db;
-try {
-  db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-} catch (e) {
-  db = getFirestore(app);
+function effectiveCategory(v) {
+  const c = v.creatorCategory || v.category;
+  return c === "girls" ? c : null;
 }
 
-/** Shared Firebase app instance (powers Firebase Auth in script.js). */
-export function getFirebaseApp() {
-  return app;
+function applyPreference(list, prefOverride) {
+  // Mix mode: include ALL videos regardless of category.
+  const kept = list.filter((v) => true);
+  if (kept.length === 0 && list.length > 0) return list;
+  return kept;
 }
 
-/* Guest-only: no per-user synced profiles. Stubs kept so legacy
- * imports (script.js) never break. */
-export async function loadUserProfile(uid) {
-  return null;
-}
-
-export async function saveUserProfile(uid, data) {
-  return;
+/* Girls always play. Kept as a stub so legacy imports (prefs.js) never
+ * break. No persistence, no backfill — girls videos always play. */
+export function setContentPreference(pref) {
+  return true;
 }
 
 // Stable per-video creator pseudonyms (no Admin change needed).
@@ -86,13 +58,12 @@ let preloaderElement = null;
 // Append-only after boot: swipe windows are index-keyed, so existing
 // entries never move — new pages concatenate at the end.
 let allRawVideos = [];
-// Paged feed: boot fetches a small batch in one round trip and shuffles
-// it, so the first video is random every visit instead of always the same
-// doc. After boot the pool keeps growing one video at a time as you swipe.
-// Grids bulk-fill via ensurePoolSize below.
+// Paged feed: boot fetches the whole pool in one round trip via /api/feed
+// and shuffles it, so the first video is random every visit. After boot
+// the pool keeps growing one video at a time as you swipe.
 const FIRST_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 48;
-let pageCursor = null;
+let pageCursor = 0;
 let morePages = true;
 let pagingInFlight = false;
 let filling = false;
@@ -109,31 +80,27 @@ function orderPage(newRaw) {
   return shuffleArray([...scoped]);
 }
 
-/** One raw page via the SDK (cursor null = first page). */
+/** One raw page via /api/feed (cursor = numeric offset into the pool). */
 async function fetchRawPage(cursor, size) {
-  const videosRef = collection(db, "videos");
-  // Tiny pages: small JSON per request instead of the whole collection at
-  // once, so first paint never waits on hundreds of docs.
+  const feed = await getFeed();
   const lim = Math.min(Math.max(size || 1, 1), MAX_PAGE_SIZE);
-  const q = cursor
-    ? query(videosRef, where("is_active", "==", true), startAfter(cursor), limit(lim))
-    : query(videosRef, where("is_active", "==", true), limit(lim));
-  const snap = await getDocs(q);
-  const raw = [];
-  snap.forEach((docSnap) => {
-    const v = toVideoObject(docSnap.id, docSnap.data());
-    if (v) raw.push(v);
-  });
-  const docs = snap.docs || [];
-  return { raw, lastDoc: docs.length ? docs[docs.length - 1] : null, exhausted: docs.length < lim };
+  const start = cursor || 0;
+  const end = Math.min(start + lim, feed.videos.length);
+  const raw = feed.videos.slice(start, end).map((v) => toVideoObject(v.id, v));
+  return {
+    raw,
+    lastDoc: end, // numeric offset
+    exhausted: end >= feed.videos.length,
+  };
 }
+
 // Load-state tracking: lets the boot sequence tell "still loading" apart
 // from "failed", retry a hung request, and surface the real cause instead
 // of a silent black feed.
 let loadSettled = false;
 let lastLoadError = null;
 
-/** True once the initial Firestore load resolved (success or failure). */
+/** True once the initial load resolved (success or failure). */
 export function didVideosLoad() {
   return loadSettled;
 }
@@ -141,88 +108,6 @@ export function didVideosLoad() {
 /** Last load failure (Error or null). Null after any success. */
 export function getLastLoadError() {
   return lastLoadError;
-}
-
-// Content preference: Girls only ('For You'). Hardcoded — no user
-// preference storage, girls videos always play.
-export function getContentPreference() {
-  return "girls";
-}
-
-function effectiveCategory(v) {
-  const c = v.creatorCategory || v.category;
-  return c === "girls" ? c : null;
-}
-
-function applyPreference(list, prefOverride) {
-  // Mix mode: include ALL videos regardless of category.
-  // Previously: only kept 'girls' labeled videos (artificially limited pool).
-  // Now: keep all videos for true randomness across all categories.
-  // hasAnyLabeled check removed — every video is eligible.
-  const kept = list.filter((v) => true);
-  if (kept.length === 0 && list.length > 0) return list;
-  return kept;
-}
-
-/* Girls always play. Kept as a stub so legacy imports (prefs.js) never
- * break. No persistence, no backfill — girls videos always play. */
-export function setContentPreference(pref) {
-  return true;
-}
-
-// Creator directory (Session A `creators` collection). Best-effort: rules
-// may not be deployed yet — any failure falls back to stable pseudonyms.
-let creatorsById = {};
-
-export async function loadCreators() {
-  try {
-    const snap = await getDocs(
-      query(collection(db, "creators"), where("is_active", "==", true)),
-    );
-    const map = {};
-    snap.forEach((d) => {
-      const data = d.data();
-      if (data.username) {
-        const num = (v) => (typeof v === "number" ? v : null);
-        const cat = data.category === "girls" ? data.category : null;
-        map[d.id] = {
-          username: data.username,
-          avatarUrl: data.avatarUrl || null,
-          bio: typeof data.bio === "string" ? data.bio : null,
-          followers: num(data.followers),
-          following: num(data.following),
-          likesTotal: num(data.likesTotal),
-          category: cat,
-        };
-      }
-    });
-    creatorsById = map;
-  } catch (err) {
-    console.warn("Creators lookup skipped (rules/data pending):", err);
-    creatorsById = {};
-  }
-  return creatorsById;
-}
-
-function resolveCreator(data, docId) {
-  const ref = data.creatorId && creatorsById[data.creatorId];
-  if (ref) {
-    return {
-      name: ref.username,
-      avatarUrl: ref.avatarUrl || null,
-      bio: ref.bio || null,
-      followers: ref.followers,
-      following: ref.following,
-      likesTotal: ref.likesTotal,
-      creatorCategory: ref.category || null,
-      linked: true,
-    };
-  }
-  // Unlinked legacy video: fall back to stable pseudonym so /@name
-  // profiles (sitemap, creators grid, feed avatar) always resolve to
-  // videos instead of rendering empty. linked=true keeps the feed avatar
-  // visible and the standalone /@ route grouped by the same name.
-  return { name: creatorFor(docId), avatarUrl: null, bio: null, followers: null, following: null, likesTotal: null, creatorCategory: null, linked: true };
 }
 
 /* Guest-only: single shuffled feed ordered by content preference
@@ -258,6 +143,19 @@ function shuffleArray(array) {
   return array;
 }
 
+let feedPromise = null;
+
+function getFeed() {
+  feedPromise ||= fetch("/api/feed").then((r) => {
+    if (!r.ok) throw new Error("feed " + r.status);
+    return r.json();
+  }).then((feed) => {
+    shuffleArray(feed.videos);
+    return feed;
+  }).catch((e) => { feedPromise = null; throw e; });
+  return feedPromise;
+}
+
 /**
  * Preloads the next video in memory in the background for fast, instant
  * switching. Always warms the plain `direct_url` (not the HLS manifest) -
@@ -286,8 +184,7 @@ function preloadNextVideo() {
 
 /**
  * Maps one plain video doc ({direct_url, ...}) to a pool entry.
- * Returns null when there is no playable URL. Shared by the SDK path
- * and the REST fallback below so both produce identical entries.
+ * Returns null when there is no playable URL.
  */
 function toVideoObject(id, data) {
   if (!data || !data.direct_url) return null;
@@ -295,9 +192,7 @@ function toVideoObject(id, data) {
   let createdAtMillis = 0;
   const ts = data.created_at || data.createdAt;
   if (ts && typeof ts.toMillis === "function") {
-    try {
-      createdAtMillis = ts.toMillis();
-    } catch (e) {}
+    try { createdAtMillis = ts.toMillis(); } catch (e) {}
   } else if (ts && typeof ts._seconds === "number") {
     createdAtMillis = ts._seconds * 1000;
   } else if (typeof ts === "string") {
@@ -320,8 +215,6 @@ function toVideoObject(id, data) {
     creatorLinked: who.linked,
     creatorCategory: who.creatorCategory || null,
     avatarUrl: who.avatarUrl,
-    // Optional Session-A fields (captionAI / Upload page). Absent on
-    // legacy docs — every consumer must tolerate missing values.
     category: typeof data.category === 'string' ? data.category : null,
     caption: typeof data.caption === 'string' ? data.caption : null,
     hashtags: Array.isArray(data.hashtags) ? data.hashtags.filter((t) => typeof t === 'string' && t) : [],
@@ -329,98 +222,87 @@ function toVideoObject(id, data) {
   };
 }
 
-// --- REST fallback unwrappers (Firestore REST wraps every value in a
-// typed envelope: {stringValue}, {integerValue: "5"}, {booleanValue}, ...).
-const restStr = (f) => (f && typeof f.stringValue === "string" ? f.stringValue : null);
-const restBool = (f) => !!(f && (f.booleanValue === true || f.booleanValue === "true"));
-const restNum = (f) => {
-  if (!f) return 0;
-  if (typeof f.integerValue !== "undefined") {
-    const n = parseInt(f.integerValue, 10);
-    return isNaN(n) ? 0 : n;
-  }
-  if (typeof f.doubleValue !== "undefined") return Number(f.doubleValue) || 0;
-  return 0;
-};
+/** Guest-only: no per-user synced profiles. Stubs kept so legacy
+ * imports (script.js) never break. */
+export async function loadUserProfile(uid) {
+  return null;
+}
 
-/**
- * Plain-HTTPS fallback for the videos list. Used only when the Firestore
- * SDK path yields nothing (offline mode / blocked watch stream): the SDK
- * needs a persistent stream, plain fetch does not, so proxies that kill
- * long-lived streams can still serve this. Returns pool entries (same
- * shape as the SDK path) or [].
- */
-async function loadVideosViaRest() {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 45000);
+export async function saveUserProfile(uid, data) {
+  return;
+}
+
+/* Creator directory (from /api/feed). Best-effort: any failure falls
+ * back to stable pseudonyms. */
+let creatorsById = {};
+
+export async function loadCreators() {
   try {
-    const url =
-      "https://firestore.googleapis.com/v1/projects/" + firebaseConfig.projectId +
-      "/databases/(default)/documents/videos?pageSize=200&key=" + firebaseConfig.apiKey;
-    const res = await fetch(url, { signal: ctrl.signal });
-    if (!res || !res.ok) {
-      console.warn("[shortxx] REST fallback HTTP " + (res ? res.status : "no-response"));
-      return [];
+    const feed = await getFeed();
+    const map = {};
+    for (const c of feed.creators || []) {
+      if (!c.username) continue;
+      const num = (v) => (typeof v === "number" ? v : null);
+      const cat = c.category === "girls" ? c.category : null;
+      map[c.id] = {
+        username: c.username,
+        avatarUrl: c.avatarUrl || null,
+        bio: typeof c.bio === "string" ? c.bio : null,
+        followers: num(c.followers),
+        following: num(c.following),
+        likesTotal: num(c.likesTotal),
+        category: cat,
+      };
     }
-    const json = await res.json();
-    const docs = json && Array.isArray(json.documents) ? json.documents : [];
-    const out = [];
-    for (const d of docs) {
-      try {
-        const f = d.fields || {};
-        if (!restBool(f.is_active)) continue;
-        const tags = f.hashtags && Array.isArray(f.hashtags.arrayValue && f.hashtags.arrayValue.values)
-          ? f.hashtags.arrayValue.values.map((t) => (t && t.stringValue) || "").filter(Boolean)
-          : [];
-        const v = toVideoObject(String((d.name || "").split("/").pop() || ""), {
-          direct_url: restStr(f.direct_url),
-          hls_url: restStr(f.hls_url),
-          poster_url: restStr(f.poster_url),
-          status: restStr(f.status),
-          views: restNum(f.views),
-          likes: restNum(f.likes),
-          creatorId: restStr(f.creatorId),
-          category: restStr(f.category),
-          caption: restStr(f.caption),
-          hashtags: tags,
-          created_at: restStr(f.created_at) || restStr(f.createdAt),
-        });
-        if (v) out.push(v);
-      } catch (e) {}
-    }
-    return out;
-  } catch (e) {
-    console.warn("[shortxx] REST fallback failed:", String((e && e.message) || e));
-    return [];
-  } finally {
-    clearTimeout(timer);
+    creatorsById = map;
+  } catch (err) {
+    console.warn("Creators lookup skipped (rules/data pending):", err);
+    creatorsById = {};
   }
+  return creatorsById;
+}
+
+function resolveCreator(data, docId) {
+  const ref = data.creatorId && creatorsById[data.creatorId];
+  if (ref) {
+    return {
+      name: ref.username,
+      avatarUrl: ref.avatarUrl || null,
+      bio: ref.bio || null,
+      followers: ref.followers,
+      following: ref.following,
+      likesTotal: ref.likesTotal,
+      creatorCategory: ref.category || null,
+      linked: true,
+    };
+  }
+  // Unlinked legacy video: fall back to stable pseudonym so /@name
+  // profiles (sitemap, creators grid, feed avatar) always resolve to
+  // videos instead of rendering empty. linked=true keeps the feed avatar
+  // visible and the standalone /@ route grouped by the same name.
+  return { name: creatorFor(docId), avatarUrl: null, bio: null, followers: null, following: null, likesTotal: null, creatorCategory: null, linked: true };
 }
 
 /**
- * Fetches all active videos from Firestore, restores playback state, and
+ * Fetches all active videos from /api/feed, restores playback state, and
  * orders them per the active feed mode.
  */
 export async function loadVideosFromFirestore() {
   // Fresh pool (boot, feed switch, retry): reset paging, load page one.
-  pageCursor = null;
+  pageCursor = 0;
   morePages = true;
   try {
-    // Creator directory is best-effort: never let it block videos. A hung
-    // creators query (offline SDK) loses the race after 8s and videos
-    // proceed with stable pseudonyms.
+    // Creator directory is best-effort: never let it block videos.
     await Promise.race([
       loadCreators(),
       new Promise((resolve) => setTimeout(resolve, 8000)),
     ]);
 
-    // Same guard for the videos query itself: a hung SDK request must not
-    // wedge the boot — time out into the REST fallback below.
     let first;
     try {
       first = await Promise.race([
-        fetchRawPage(null, FIRST_PAGE_SIZE),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("sdk-timeout")), 20000)),
+        fetchRawPage(pageCursor, FIRST_PAGE_SIZE),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("api-timeout")), 20000)),
       ]);
     } catch (e) {
       first = { raw: [], lastDoc: null, exhausted: true };
@@ -430,24 +312,10 @@ export async function loadVideosFromFirestore() {
 
     let rawVideos = first.raw;
 
-    // SDK yielded nothing (offline mode / blocked stream): one plain-HTTPS
-    // attempt before giving up. REST returns the full set, so paging ends.
-    // No-op cost on the normal path.
     if (rawVideos.length === 0) {
-      try {
-        rawVideos = await loadVideosViaRest();
-        if (rawVideos.length) {
-          morePages = false;
-          console.info("[shortxx] videos via REST fallback: " + rawVideos.length);
-        }
-      } catch (e) {}
-    }
-
-    if (rawVideos.length === 0) {
-      console.warn("No active videos found in Firestore.");
+      console.warn("No active videos found via /api/feed.");
       loadSettled = true;
       lastLoadError = new Error("empty pool: no active videos");
-      // Surface instead of stranding on black: main.js toasts on this event.
       try {
         window.dispatchEvent(new CustomEvent("sx:videos-error", { detail: { message: "empty pool: no active videos" } }));
       } catch (e) {}
@@ -477,11 +345,9 @@ export async function loadVideosFromFirestore() {
     lastLoadError = null;
     return fetchedVideos;
   } catch (error) {
-    console.error("Error fetching videos from Firestore:", error);
+    console.error("Error fetching videos:", error);
     loadSettled = true;
     lastLoadError = error instanceof Error ? error : new Error(String(error));
-    // Surface the cause to the boot sequence (toast + retry UI) instead
-    // of failing silently with an empty pool.
     try {
       window.dispatchEvent(new CustomEvent("sx:videos-error", { detail: { message: String((error && error.message) || error) } }));
     } catch (e) {}
@@ -493,8 +359,7 @@ export async function loadVideosFromFirestore() {
  * Fetches the next page (default: exactly 1 video) and appends it to the
  * live pool — steady state is 1 playing + 1 fetched ahead. Existing indices
  * never move; grids + swipe extend via sx:videos-ready. Returns pool size.
- * No-op while a fetch is in flight or exhausted. Pages fully filtered out
- * (e.g. Following with no match) auto-advance to the next page.
+ * No-op while a fetch is in flight or exhausted.
  */
 export async function requestMoreVideos(count = 1) {
   if (!morePages || pagingInFlight) return getVideoCount();
@@ -542,8 +407,7 @@ export async function ensurePoolSize(n) {
 
 /**
  * Returns the current/next video sequentially from the ordered pool, and
- * records a real view for it in Firestore via window.trackVideoView
- * (defined in tracking.js).
+ * records a real view for it via window.trackVideoView (defined in tracking.js).
  */
 export function getNextVideo() {
   if (fetchedVideos.length === 0) {
@@ -560,9 +424,7 @@ export function getNextVideo() {
   const wrapped = currentVideoIndex >= fetchedVideos.length - 1;
   currentVideoIndex = (currentVideoIndex + 1) % fetchedVideos.length;
   if (wrapped && fetchedVideos.length > 1) {
-    try {
-      reshuffleLivePool();
-    } catch (e) {}
+    try { reshuffleLivePool(); } catch (e) {}
   }
   localStorage.setItem("currentVideoIndex", currentVideoIndex.toString());
 
@@ -598,7 +460,7 @@ export function getVideoAt(i) {
   return videoData;
 }
 
-/** Pool size for the swipe window (0 until Firestore loads). */
+/** Pool size for the swipe window (0 until load resolves). */
 export function getVideoCount() {
   return fetchedVideos.length;
 }
@@ -616,15 +478,12 @@ export function jumpToIndex(i) {
 }
 
 /**
- * Persist a like/unlike on the video document (public write allowed by
- * Firestore rules on videos/*). Returns silently on failure.
+ * Persist a like/unlike via POST /api/like.
  */
 export async function persistLike(videoId, like) {
   if (!videoId) return;
   try {
-    await updateDoc(doc(db, "videos", videoId), {
-      likes: increment(like ? 1 : -1),
-    });
+    await api("/api/like", { id: videoId, like });
     const item = fetchedVideos.find((v) => v.id === videoId);
     if (item) item.likes = Math.max(0, (item.likes || 0) + (like ? 1 : -1));
   } catch (err) {
@@ -639,46 +498,6 @@ function detectDeviceType() {
   return "Desktop";
 }
 
-/* ---- User telemetry for the Admin Users tab (merge-safe, country-only) ----
- * PWA detection reuses the standalone display-mode check from pwa-banner.js.
- * Referral is normalized to Direct/Google/Organic/Social from utm_source +
- * document.referrer. Country is resolved client-side (timezone + optional
- * ip-api fallback) — raw IPs are never stored. */
-
-export function detectAppType() {
-  try {
-    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return "PWA";
-  } catch (e) {}
-  if (window.navigator && window.navigator.standalone === true) return "PWA";
-  return "Browser";
-}
-
-export function classifyReferral() {
-  try {
-    const params = new URLSearchParams(location.search || "");
-    const utm_source = (params.get("utm_source") || "").slice(0, 80);
-    const utm_medium = (params.get("utm_medium") || "").slice(0, 80);
-    const utm_campaign = (params.get("utm_campaign") || "").slice(0, 80);
-    const utm = utm_source.toLowerCase();
-    const ref = document.referrer || "";
-    let host = "";
-    try { host = ref ? new URL(ref).hostname.toLowerCase() : ""; } catch (e) { host = ref.toLowerCase(); }
-    const raw = ref || (utm_source ? utm_source : "Direct");
-    const base = { host: host.slice(0, 120), utm_source, utm_medium, utm_campaign };
-    if (host && host === location.hostname) return { group: "Direct", raw: "Direct", ...base };
-    if (utm.includes("google") || host.includes("google")) return { group: "Google", raw: (raw || "google").slice(0, 120), ...base };
-    if (!ref && !utm_source) return { group: "Direct", raw: "Direct", ...base };
-    if (/facebook|instagram|tiktok|twitter|x\.com|youtube|snap|whatsapp|telegram/.test(utm + " " + host)) {
-      return { group: "Social", raw: raw.slice(0, 120) || "Social", ...base };
-    }
-    if (host && host !== location.hostname) return { group: "Organic", raw: host.slice(0, 120), ...base };
-    if (utm_source) return { group: "Organic", raw: utm_source.slice(0, 120), ...base };
-    return { group: "Direct", raw: (raw || "Direct").slice(0, 120), ...base };
-  } catch (e) {
-    return { group: "Direct", raw: "Direct", host: "", utm_source: "", utm_medium: "", utm_campaign: "" };
-  }
-}
-
 let _cachedCountry = null;
 
 const TZ_COUNTRY_HINTS = [
@@ -691,12 +510,7 @@ const TZ_COUNTRY_HINTS = [
 
 export async function resolveCountry() {
   if (_cachedCountry) return _cachedCountry;
-  // IP-based providers raced in PARALLEL (first valid code wins, 3 s cap).
-  // Edge is same-origin/unblockable but only exists on Cloudflare Pages
-  // (currently 404 in prod — kept first so it wins automatically if the
-  // host ever serves functions). ipapi.co + ipwho.is cover adblock users
-  // that block ip-api.com. Country code only, nothing identifying.
-  // Local/dev hosts fail all four silently and fall through to hints below.
+  // /api/country first (Cloudflare edge), then third-party IP APIs in parallel.
   const validCode = (s) => typeof s === "string" && /^[A-Za-z]{2}$/.test(s) && s.toUpperCase() !== "XX" ? s.toUpperCase() : null;
   const racers = [
     (async () => {
@@ -768,8 +582,6 @@ export async function resolveCountry() {
       for (const [frag, code] of TZ_COUNTRY_HINTS) {
         if (tz.includes(frag)) { _cachedCountry = { code, source: "client-locale" }; return _cachedCountry; }
       }
-      // Bare "africa/<city>" without a mapped city still hints at the continent —
-      // keep GH default but flag low confidence via client-locale source.
       if (tz.startsWith("africa/")) { _cachedCountry = { code: "GH", source: "client-locale" }; return _cachedCountry; }
     }
   } catch (e) {}
@@ -789,18 +601,64 @@ export function authProviderLabel(user) {
   return "guest";
 }
 
-/** Upsert merge-safe user doc: presence + device/platform/auth/geo.
- * NOTE: firstSeen is intentionally NOT written here — merge:true would
- * overwrite it on every 25 s heartbeat, destroying the original value the
- * Admin date-range filter depends on. First-seen defaults are applied
- * read-side (Admin subscribeToUsers falls back to `new Date()`). */
+/** Minimal POST helper: fire-and-forget failures never break playback. */
+async function api(path, body) {
+  try {
+    await fetch(path, { method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) { /* telemetry must never break playback */ }
+}
+
+/* ---- User telemetry for the Admin Users tab (merge-safe, country-only) ----
+ * PWA detection reuses the standalone display-mode check from pwa-banner.js.
+ * Referral is normalized to Direct/Google/Organic/Social from utm_source +
+ * document.referrer. Country is resolved via /api/country + fallbacks —
+ * raw IPs are never stored. */
+
+export function detectAppType() {
+  try {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return "PWA";
+  } catch (e) {}
+  if (window.navigator && window.navigator.standalone === true) return "PWA";
+  return "Browser";
+}
+
+export function classifyReferral() {
+  try {
+    const params = new URLSearchParams(location.search || "");
+    const utm_source = (params.get("utm_source") || "").slice(0, 80);
+    const utm_medium = (params.get("utm_medium") || "").slice(0, 80);
+    const utm_campaign = (params.get("utm_campaign") || "").slice(0, 80);
+    const utm = utm_source.toLowerCase();
+    const ref = document.referrer || "";
+    let host = "";
+    try { host = ref ? new URL(ref).hostname.toLowerCase() : ""; } catch (e) { host = ref.toLowerCase(); }
+    const raw = ref || (utm_source ? utm_source : "Direct");
+    const base = { host: host.slice(0, 120), utm_source, utm_medium, utm_campaign };
+    if (host && host === location.hostname) return { group: "Direct", raw: "Direct", ...base };
+    if (utm.includes("google") || host.includes("google")) return { group: "Google", raw: (raw || "google").slice(0, 120), ...base };
+    if (!ref && !utm_source) return { group: "Direct", raw: "Direct", ...base };
+    if (/facebook|instagram|tiktok|twitter|x\.com|youtube|snap|whatsapp|telegram/.test(utm + " " + host)) {
+      return { group: "Social", raw: raw.slice(0, 120) || "Social", ...base };
+    }
+    if (host && host !== location.hostname) return { group: "Organic", raw: host.slice(0, 120), ...base };
+    if (utm_source) return { group: "Organic", raw: utm_source.slice(0, 120), ...base };
+    return { group: "Direct", raw: (raw || "Direct").slice(0, 120), ...base };
+  } catch (e) {
+    return { group: "Direct", raw: "Direct", host: "", utm_source: "", utm_medium: "", utm_campaign: "" };
+  }
+}
+
+/** Upsert user via POST /api/user: presence + device/platform/auth/geo.
+ * NOTE: firstSeen is intentionally NOT written here — it's set read-side
+ * by the Admin stats. */
 export async function upsertUserTelemetry(uid, extra) {
   if (!uid) return;
   try {
     const appType = detectAppType();
     const { group, raw, host, utm_source, utm_medium, utm_campaign } = classifyReferral();
     const geo = await resolveCountry();
-    await setDoc(doc(db, "users", uid), {
+    await api("/api/user", {
       userId: uid,
       deviceType: detectDeviceType(),
       appType: appType,
@@ -815,25 +673,25 @@ export async function upsertUserTelemetry(uid, extra) {
       country: geo.code,
       countrySource: geo.source,
       status: "Online",
-      lastActive: serverTimestamp(),
+      lastActive: (location.pathname + location.search).slice(0, 200), // placeholder, api sets now()
       currentPage: location.pathname + location.search,
       authProvider: (extra && extra.authProvider) || "guest",
-    }, { merge: true });
+    });
   } catch (err) {
     console.warn("User telemetry upsert failed:", err);
   }
 }
 
-/** Increment engagement counters without overwriting profile fields. */
+/** Increment engagement counters via POST /api/user. */
 export async function incrementUserCounters(uid, counters) {
   if (!uid || !counters) return;
   try {
-    const payload = { lastActive: serverTimestamp(), status: "Online" };
-    if (counters.watchSeconds) payload.totalDurationSeconds = increment(counters.watchSeconds);
-    if (counters.completed) payload.videosWatched = increment(1);
-    if (counters.saveDelta) payload.totalSaves = increment(counters.saveDelta);
-    if (counters.downloadDelta) payload.totalDownloads = increment(counters.downloadDelta);
-    await setDoc(doc(db, "users", uid), payload, { merge: true });
+    const payload = { userId: uid, status: "Online" };
+    if (counters.watchSeconds) payload.watchSeconds = counters.watchSeconds;
+    if (counters.completed) payload.completed = true;
+    if (counters.saveDelta) payload.saveDelta = counters.saveDelta;
+    if (counters.downloadDelta) payload.downloadDelta = counters.downloadDelta;
+    await api("/api/user", payload);
   } catch (err) {
     console.warn("User counter increment failed:", err);
   }
@@ -842,12 +700,10 @@ export async function incrementUserCounters(uid, counters) {
 /** Mark user offline on tab hide (best-effort; heartbeat is source of truth). */
 export async function markUserOffline(uid) {
   if (!uid) return;
-  try {
-    await setDoc(doc(db, "users", uid), { status: "Offline", lastActive: serverTimestamp() }, { merge: true });
-  } catch (err) {}
+  try { await api("/api/user", { userId: uid, status: "Offline" }); } catch (err) {}
 }
 
-/* Guest-only: comments removed. Stubs kept for legacy imports. */
+/** Guest-only: comments removed. Stubs kept for legacy imports. */
 export async function getComments(videoId) {
   return [];
 }
