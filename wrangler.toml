@@ -11,7 +11,7 @@ ANALYTICS = "on"
 #   TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, ADMIN_TOKEN, IP_SALT
 
 [triggers]
-crons = ["0 3 * *"]
+crons = ["0 3 * * *"]
 
 [build]
 command = "npm run build"
