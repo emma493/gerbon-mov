@@ -17,7 +17,6 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import { LayoutDashboard, UploadCloud, Users, Clapperboard, UserRound, ChartNoAxesColumn } from 'lucide-react';
-import { db } from './lib/firebase';
 import Sidebar from './components/Sidebar';
 
 // Lazy routes — app shell renders without waiting on page bundles.
@@ -34,8 +33,6 @@ function PageFallback() {
   );
 }
 
-// Reference db so the Firebase wiring stays compiled in the build.
-void db;
 
 export default function App() {
   return (

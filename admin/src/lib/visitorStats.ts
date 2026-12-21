@@ -1,9 +1,7 @@
-// Reads the visitor counters written by the Worker (worker/analytics.js).
-//   analytics/{YYYY-MM-DD}_{0..3}  daily counters, 4 shards per day (added together here)
-//   presence/{visitorHash}         one small doc per visitor, refreshed by pings ("online now")
-// All days are UTC. Nothing here writes to Firestore.
-import { collection, getCountFromServer, getDocs, query, where } from 'firebase/firestore';
-import { db } from './firebase';
+// Reads the visitor counters written by the Worker (worker/analytics.js)
+// via the Worker API (Turso backend). All days are UTC. Nothing here writes
+// to the database.
+import { api } from './api';
 
 export const ONLINE_SECONDS = 180;
 
@@ -46,19 +44,21 @@ function addCounts(into: Counts, from: unknown) {
 }
 
 export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
-  const dates = Array.from({ length: days }, (_, i) => dayOf(new Date(Date.now() - (days - 1 - i) * 864e5)));
-  const snap = await getDocs(query(collection(db, 'analytics'), where('day', '>=', dates[0])));
+  const since = dayOf(new Date(Date.now() - (days - 1) * 864e5));
+  const data = await api<Record<string, VisitorDay[]>>(`stats?since=${since}`);
 
-  // Add the shards of each day together
   const perDay: Record<string, Record<string, number>> = {};
   const maps: Record<string, Counts> = Object.fromEntries(MAPS.map((m) => [m, {}]));
-  for (const docSnap of snap.docs) {
-    const r = docSnap.data();
-    const d = (perDay[r.day as string] ||= {});
-    for (const f of SCALARS) d[f] = (d[f] || 0) + (typeof r[f] === 'number' ? r[f] : 0);
-    for (const m of MAPS) addCounts(maps[m], r[m]);
+
+  for (const dayRows of Object.values(data)) {
+    for (const r of dayRows) {
+      const d = (perDay[r.date] ||= {});
+      for (const f of SCALARS) d[f] = (d[f] || 0) + (typeof r[f] === 'number' ? r[f] : 0);
+      for (const m of MAPS) addCounts(maps[m], r[m]);
+    }
   }
 
+  const dates = Array.from({ length: days }, (_, i) => dayOf(new Date(Date.now() - (days - 1 - i) * 864e5)));
   const series: VisitorDay[] = dates.map((date) => {
     const d = perDay[date] || {};
     return {
@@ -90,7 +90,6 @@ export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
 
 /** Visitors seen in the last 3 minutes. */
 export async function fetchOnlineNow(): Promise<number> {
-  const since = new Date(Date.now() - ONLINE_SECONDS * 1000);
-  const snap = await getCountFromServer(query(collection(db, 'presence'), where('seen', '>=', since)));
-  return snap.data().count;
+  const data = await api<{ online: number }>('online');
+  return data.online;
 }
