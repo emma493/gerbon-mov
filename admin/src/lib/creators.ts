@@ -1,20 +1,8 @@
-import {
-  collection,
-  doc,
-  onSnapshot,
-  setDoc,
-  deleteDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { app, db, CREATORS_COLLECTION, handleFirestoreError, OperationType } from './firebase';
+import { api, poll } from './api';
+import { uploadBakedImage } from './cloudinary';
 import type { CreatorDocument } from '../types';
 
-const storage = getStorage(app);
-
-/** Creator group badge shared by the Creators + Upload pages.
- * Explicit owner choice always wins; otherwise video-majority decides
- * (exact ties read as Girls); no data means no badge. */
+/** Creator group badge shared by the Creators + Upload pages. */
 export type CreatorBadge = 'Girls' | null;
 
 export function resolveCreatorBadge(explicit: 'girls' | undefined, girls: number): CreatorBadge {
@@ -25,41 +13,29 @@ export function resolveCreatorBadge(explicit: 'girls' | undefined, girls: number
 
 export function subscribeToCreators(
   onData: (creators: CreatorDocument[]) => void,
-  onError?: (err: Error) => void
+  onError?: (err: Error) => void,
 ) {
-  const colRef = collection(db, CREATORS_COLLECTION);
-  return onSnapshot(
-    colRef,
-    (snapshot) => {
-      const items: CreatorDocument[] = snapshot.docs.map((docSnap) => {
-        const data = docSnap.data();
-        return {
-          id: docSnap.id,
-          username: data.username || 'Unnamed',
-          avatarUrl: data.avatarUrl || '',
-          is_active: typeof data.is_active === 'boolean' ? data.is_active : true,
-          category: data.category === 'girls' ? data.category : undefined,
-          created_at: data.created_at || new Date(),
-        };
-      });
-      items.sort((a, b) => {
-        const tA = (a.created_at as any)?.toMillis?.() ?? new Date(a.created_at as any).getTime() ?? 0;
-        const tB = (b.created_at as any)?.toMillis?.() ?? new Date(b.created_at as any).getTime() ?? 0;
-        return tB - tA;
-      });
-      onData(items);
-    },
-    (err) => {
-      handleFirestoreError(err, OperationType.LIST, CREATORS_COLLECTION);
-      if (onError) onError(err);
-    }
-  );
+  return poll('creators', 300_000, (rows) => {
+    const items: CreatorDocument[] = rows.map((r) => ({
+      id: r.id,
+      username: r.username || 'Unnamed',
+      avatarUrl: r.avatarUrl || '',
+      is_active: typeof r.is_active === 'boolean' ? r.is_active : true,
+      category: r.category === 'girls' ? r.category : undefined,
+      created_at: r.created_at || new Date(),
+    }));
+    items.sort((a, b) => {
+      const tA = new Date(a.created_at as any).getTime() ?? 0;
+      const tB = new Date(b.created_at as any).getTime() ?? 0;
+      return tB - tA;
+    });
+    onData(items);
+  }, onError);
 }
 
 export async function uploadCreatorAvatar(file: File, creatorId: string): Promise<string> {
   // Downscale client-side first: a phone photo (3-10MB) becomes a ~256px
   // JPEG (~20-40KB), so the upload finishes in a fraction of the time.
-  // Falls back to the original file if the browser can't process it.
   let body: Blob = file;
   let contentType = file.type || 'image/jpeg';
   let ext = file.name.split('.').pop() || 'jpg';
@@ -73,16 +49,21 @@ export async function uploadCreatorAvatar(file: File, creatorId: string): Promis
   } catch {
     // Keep the original file — upload must never fail because of resize.
   }
-  const avatarRef = ref(storage, `creators/${creatorId}/avatar.${ext}`);
-  await uploadBytes(avatarRef, body, { contentType });
-  return getDownloadURL(avatarRef);
+
+  const formData = new FormData();
+  formData.append('file', body, `avatar.${ext}`);
+  formData.append('upload_preset', 'shortxx_preview');
+  const res = await fetch('https://api.cloudinary.com/v1_1/nonzehj3/image/upload', {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) throw new Error('Cloudinary upload failed');
+  const data = await res.json();
+  return data.secure_url;
 }
 
-/** Resize an image file to fit within maxDim (long edge), JPEG-encoded.
- * Returns null when no work is needed or the browser can't process it. */
 async function downscaleToJpeg(file: File, maxDim: number, quality: number): Promise<Blob | null> {
   if (!file.type.startsWith('image/')) return null;
-  // Already tiny — skip canvas work entirely.
   if (file.size <= 80 * 1024) return null;
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return null;
   const bitmap = await createImageBitmap(file);
@@ -106,11 +87,7 @@ async function downscaleToJpeg(file: File, maxDim: number, quality: number): Pro
       }
     });
   } finally {
-    try {
-      bitmap.close();
-    } catch {
-      // Ignore — close is best-effort.
-    }
+    try { bitmap.close(); } catch {}
   }
 }
 
@@ -122,26 +99,19 @@ export async function saveCreatorDoc(data: {
 }): Promise<string> {
   const username = data.username.trim();
   if (!username) throw new Error('Username is required');
-  const docRef = data.id
-    ? doc(db, CREATORS_COLLECTION, data.id)
-    : doc(collection(db, CREATORS_COLLECTION));
   const payload: Record<string, unknown> = {
     username,
     avatarUrl: data.avatarUrl || '',
     is_active: true,
   };
-  // Only written when explicitly chosen — legacy docs without a group stay untouched.
-  if (data.category === 'girls') {
-    payload.category = data.category;
-  }
-  // Only stamp created_at on create — edits must not reset the join date.
-  if (!data.id) {
-    payload.created_at = serverTimestamp();
-  }
-  await setDoc(docRef, payload, { merge: true });
-  return docRef.id;
+  if (data.category === 'girls') payload.category = data.category;
+  if (!data.id) payload.created_at = new Date().toISOString();
+
+  const rowId = data.id || crypto.randomUUID();
+  await api(`creators/${rowId}`, 'POST', payload);
+  return rowId;
 }
 
 export async function deleteCreatorDoc(id: string): Promise<void> {
-  await deleteDoc(doc(db, CREATORS_COLLECTION, id));
+  await api(`creators/${id}`, 'DELETE');
 }
