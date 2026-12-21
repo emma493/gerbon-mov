@@ -1,0 +1,10 @@
+# Not uploaded as public assets
+admin
+node_modules
+.git
+.gitignore
+.assetsignore
+wrangler.toml
+worker.js
+package.json
+package-lock.json

@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+__pycache__/
+*.pyc
+tools/*.crawled.json
+tools/*.prev.json
+tools/*.stats.json
+tools/.creator_watch.state.json

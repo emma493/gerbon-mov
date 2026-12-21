@@ -1,8 +1,14 @@
 name = "gerbon-mov"
+main = "worker.js"
 compatibility_date = "2026-10-23"
+
+[build]
+command = "npm run build"
 
 [assets]
 directory = "."
+binding = "ASSETS"
+run_worker_first = ["/vidadmins", "/vidadmins/*"]
 
 [observability]
 enabled = true

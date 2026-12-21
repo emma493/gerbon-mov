@@ -97,6 +97,8 @@ self.addEventListener("fetch", (event) => {
   // Media segments, streams, backend and ads: never intercept.
   if (isBypass(req.url)) return;
   if (req.headers.has("range")) return;
+  // Admin app (/vidadmins) is a separate app: never intercept or cache it here.
+  if (url.pathname === "/vidadmins" || url.pathname.startsWith("/vidadmins/")) return;
 
   // Navigations: network first, offline falls back to cached shell.
   // Only cache successful responses — never poison the fallback with

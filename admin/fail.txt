@@ -1,0 +1,81 @@
+11:09:40 AM: Netlify Build                                                 
+11:09:40 AM: ────────────────────────────────────────────────────────────────
+11:09:40 AM: ​
+11:09:40 AM: ❯ Version
+11:09:40 AM:   @netlify/build 37.10.2
+11:09:40 AM: ​
+11:09:40 AM: ❯ Flags
+11:09:40 AM:   accountId: 67b149ad37032370e088392a
+11:09:40 AM:   baseRelDir: true
+11:09:40 AM:   buildId: 6b1936eae0188eb2969a2036
+11:09:40 AM:   deployId: 6b1936eae0188eb2969a2038
+11:09:40 AM:   serverDistDir: /tmp/server-6b1936eae0188eb2969a2038
+11:09:41 AM: ​
+11:09:41 AM: ❯ Current directory
+11:09:41 AM:   /opt/build/repo
+11:09:41 AM: ​
+11:09:41 AM: ❯ Config file
+11:09:41 AM:   /opt/build/repo/netlify.toml
+11:09:41 AM: ​
+11:09:41 AM: ❯ Context
+11:09:41 AM:   production
+11:09:41 AM: ​
+11:09:41 AM: build.command from netlify.toml                               
+11:09:41 AM: ────────────────────────────────────────────────────────────────
+11:09:41 AM: ​
+11:09:41 AM: $ npm run build
+11:09:41 AM: > shortxx-admin@1.0.0 build
+11:09:41 AM: > vite build
+11:09:41 AM: vite v6.4.3 building for production...
+11:09:41 AM: transforming...
+11:09:41 AM: ✓ 19 modules transformed.
+11:09:41 AM: ✗ Build failed in 431ms
+11:09:41 AM: error during build:
+11:09:41 AM: [vite:esbuild] Transform failed with 1 error:
+11:09:41 AM: /opt/build/repo/src/lib/firebase.ts:463:1: ERROR: Unexpected "*"
+11:09:41 AM: file: /opt/build/repo/src/lib/firebase.ts:463:1
+11:09:41 AM: 
+11:09:41 AM: Unexpected "*"
+11:09:41 AM: 461|
+11:09:41 AM: 462|      // Does NOT count a view (fetching is not watching; the public site counts
+11:09:41 AM: 463|   * views after real playback). Return raw doc data without incrementing views.
+11:09:41 AM:    |   ^
+11:09:41 AM: 464|      return {
+11:09:41 AM: 465|        id: chosenId,
+11:09:41 AM: 
+11:09:41 AM:     at failureErrorWithLog (/opt/build/repo/node_modules/esbuild/lib/main.js:1467:15)
+11:09:41 AM:     at /opt/build/repo/node_modules/esbuild/lib/main.js:736:50
+11:09:41 AM:     at responseCallbacks.<computed> (/opt/build/repo/node_modules/esbuild/lib/main.js:603:9)
+11:09:41 AM:     at handleIncomingPacket (/opt/build/repo/node_modules/esbuild/lib/main.js:658:12)
+11:09:41 AM:     at Socket.readFromStdout (/opt/build/repo/node_modules/esbuild/lib/main.js:581:7)
+11:09:41 AM:     at Socket.emit (node:events:514:28)
+11:09:41 AM:     at addChunk (node:internal/streams/readable:575:12)
+11:09:41 AM:     at readableAddChunkPushByteMode (node:internal/streams/readable:526:3)
+11:09:41 AM:     at Readable.push (node:internal/streams/readable:406:5)
+11:09:41 AM:     at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)
+11:09:42 AM: Failed during stage 'building site': Build script returned non-zero exit code: 2 (https://ntl.fyi/exit-code-2)
+11:09:42 AM: ​
+11:09:42 AM: "build.command" failed                                        
+11:09:42 AM: ────────────────────────────────────────────────────────────────
+11:09:42 AM: ​
+11:09:42 AM:   Error message
+11:09:42 AM:   Command failed with exit code 1: npm run build (https://ntl.fyi/exit-code-1)
+11:09:42 AM: ​
+11:09:42 AM:   Error location
+11:09:42 AM:   In build.command from netlify.toml:
+11:09:42 AM:   npm run build
+11:09:42 AM: ​
+11:09:42 AM:   Resolved config
+11:09:42 AM:   build:
+11:09:42 AM:     command: npm run build
+11:09:42 AM:     commandOrigin: config
+11:09:42 AM:     publish: /opt/build/repo/dist
+11:09:42 AM:     publishOrigin: config
+11:09:42 AM:   redirects:
+11:09:42 AM:     - from: /*
+11:09:42 AM:       status: 200
+11:09:42 AM:       to: /index.html
+11:09:42 AM:   redirectsOrigin: config
+11:09:42 AM: Build failed due to a user error: Build script returned non-zero exit code: 2
+11:09:42 AM: Failing build: Failed to build site
+11:09:42 AM: Finished processing build request in 11.182s

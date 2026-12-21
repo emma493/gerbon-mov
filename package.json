@@ -1,0 +1,7 @@
+{
+  "name": "gerbon-mov",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix admin ci && npm --prefix admin run build"
+  }
+}
