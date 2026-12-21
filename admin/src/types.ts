@@ -1,5 +1,3 @@
-import { Timestamp } from 'firebase/firestore';
-
 export type DeviceType = 'Mobile' | 'Desktop' | 'Tablet';
 export type UserStatus = 'Online' | 'Offline';
 export type ThemeMode = 'dark' | 'light';
