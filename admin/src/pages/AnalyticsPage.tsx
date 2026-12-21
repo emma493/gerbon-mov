@@ -523,7 +523,7 @@ export default function AnalyticsPage() {
       const s = String(v ?? '');
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const lines: string[] = [`# Shortxx analytics export — ${rangeLabel}`];
+    const lines: string[] = [`# Gerbon Movies analytics export — ${rangeLabel}`];
     lines.push('day,views,uniques,newVisitors');
     for (const t of dailyTraffic) lines.push([t.day, t.views, t.uniques, t.fresh].map(esc).join(','));
     lines.push('');
@@ -552,7 +552,7 @@ export default function AnalyticsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shortxx-analytics-${startDate || 'all'}-${endDate || 'all'}.csv`;
+    a.download = `gerbon-movies-analytics-${startDate || 'all'}-${endDate || 'all'}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();

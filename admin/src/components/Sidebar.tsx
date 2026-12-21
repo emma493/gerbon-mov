@@ -13,7 +13,7 @@ export default function Sidebar() {
       style={{ background: '#16171D', borderRight: '1px solid rgba(255,255,255,0.08)' }}
     >
       <div className="px-2 mb-8">
-        <div className="text-white text-[19px] font-black tracking-tight">Shortxx</div>
+        <div className="text-white text-[19px] font-black tracking-tight">Gerbon Movies</div>
       </div>
       <nav className="flex flex-col gap-1">
         <NavLink

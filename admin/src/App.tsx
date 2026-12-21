@@ -41,7 +41,7 @@ export default function App() {
         <Sidebar />
         <div className="flex-1 min-w-0">
           <div className="lg:hidden flex items-center gap-2 px-4 py-3 overflow-x-auto" style={{ background: '#16171D', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <span className="text-white font-black mr-2 shrink-0">Shortxx</span>
+            <span className="text-white font-black mr-2 shrink-0">Gerbon Movies</span>
             <NavLink
               to="/"
               end
