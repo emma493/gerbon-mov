@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Clapperboard, Eye, Heart, Loader2, Search, Trash2, Tags } from 'lucide-react';
+import { Clapperboard, Download, Eye, Heart, Loader2, Search, Trash2, Tags } from 'lucide-react';
 import {
   subscribeToVideos,
   deleteVideoDoc,
@@ -266,6 +266,27 @@ export default function VideosPage() {
     setLabelDone(`${ok}/${autoLabelable.length} labeled from creator groups.`);
   };
 
+  // Export every video's link (direct_url; falls back to page_url when set) as a .txt file.
+  const onExportLinks = () => {
+    if (videos.length === 0) return;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `# Gerbon Movies video links — exported ${new Date().toISOString()}`,
+      `# ${videos.length} video(s)`,
+      '',
+      ...videos.map((v) => v.page_url || v.direct_url).filter(Boolean),
+    ].join('\n');
+    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gerbon-videos-${stamp}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const confirmDelete = async () => {
     if (!confirmId) return;
     setBusyId(confirmId);
@@ -297,6 +318,14 @@ export default function VideosPage() {
         >
           {bulkBusy && <Loader2 size={13} className="animate-spin" />}
           Delete All ({filtered.length})
+        </button>
+        <button
+          type="button"
+          onClick={onExportLinks}
+          className="px-4 py-2 rounded-[10px] text-[13px] font-bold text-[#E1E2E6] hover:text-white flex items-center gap-1.5"
+          style={{ background: '#16171D', border: '1px solid rgba(255,255,255,0.1)' }}
+        >
+          <Download size={13} /> Export links (.txt)
         </button>
       </div>
 
