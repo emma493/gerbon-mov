@@ -43,6 +43,7 @@ import type {
   VideoDocument,
 } from '../types';
 import DateRangeFilter, { type DatePreset } from '../components/DateRangeFilter';
+import VisitorInsights from '../components/VisitorInsights';
 
 const surface = { background: '#1E1F27', border: '1px solid rgba(255,255,255,0.08)' };
 const inputStyle = { background: '#16171D', border: '1px solid rgba(255,255,255,0.1)' };
@@ -590,6 +591,9 @@ export default function AnalyticsPage() {
           </button>
         </div>
       </div>
+
+      {/* Website visitors (Worker beacon counters) */}
+      <VisitorInsights />
 
       {/* KPI strip */}
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

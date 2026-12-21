@@ -88,5 +88,22 @@ service cloud.firestore {
     match /admin_analytics/{docId} {
       allow read, write: if true;
     }
+
+    // Visitor analytics (Worker beacon). The Worker writes with a service account, which bypasses rules,
+    // so the browser only needs READ on the two collections the admin page uses. Markers are private.
+    match /analytics/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /presence/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /avisits/{docId} {
+      allow read, write: if false;
+    }
+    match /apv/{docId} {
+      allow read, write: if false;
+    }
   }
 }

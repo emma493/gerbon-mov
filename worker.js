@@ -1,8 +1,20 @@
-// Serves the static site as usual. Only /vidadmins and /vidadmins/* run through
-// this Worker, so deep links in the admin SPA (e.g. /vidadmins/videos) get the
-// admin index.html instead of the user site's 404 page.
+// Serves the static site as usual. Only /vidadmins/*, /api/country and /api/hit run
+// through this Worker (see run_worker_first in wrangler.toml).
+//  - /vidadmins/*  : deep links in the admin SPA get the admin index.html
+//  - /api/country  : visitor country from Cloudflare (used by vid.js resolveCountry)
+//  - /api/hit      : visitor analytics beacon (worker/analytics.js)
+import { firestore } from "./worker/google.js";
+import { handleCountry, handleHit } from "./worker/analytics.js";
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const reqUrl = new URL(request.url);
+    if (reqUrl.pathname === "/api/country") return handleCountry(request);
+    if (reqUrl.pathname === "/api/hit") {
+      // Analytics is skipped silently until the two secrets exist
+      if (!env.FIREBASE_SERVICE_ACCOUNT || !env.IP_SALT) return new Response(null, { status: 204 });
+      return handleHit(request, env, ctx, firestore(env), reqUrl);
+    }
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 404) return res;
     const url = new URL(request.url);

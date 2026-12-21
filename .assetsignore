@@ -6,5 +6,6 @@ node_modules
 .assetsignore
 wrangler.toml
 worker.js
+worker
 package.json
 package-lock.json

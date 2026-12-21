@@ -2,13 +2,22 @@ name = "gerbon-mov"
 main = "worker.js"
 compatibility_date = "2026-10-23"
 
+[vars]
+FIREBASE_PROJECT_ID = "favmonet-db"
+# "on" sets a first-party cookie (gm_vid) so returning visitors can be counted. "off" = no cookie at all.
+ANALYTICS_COOKIE = "on"
+# Set to "off" to stop recording (kill switch). /api/country keeps working.
+ANALYTICS = "on"
+# Secrets (never write them here), set with `npx wrangler secret put NAME`:
+#   FIREBASE_SERVICE_ACCOUNT (the whole service-account JSON), IP_SALT (any long random string)
+
 [build]
 command = "npm run build"
 
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/vidadmins", "/vidadmins/*"]
+run_worker_first = ["/vidadmins", "/vidadmins/*", "/api/*"]
 
 [observability]
 enabled = true
