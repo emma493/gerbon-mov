@@ -98,6 +98,15 @@ export async function handleApi(request, env, ctx, url) {
 }
 
 async function handleAdmin(request, env, url) {
+  try {
+    return await handleAdminInner(request, env, url);
+  } catch (e) {
+    console.error("Admin API error:", e);
+    return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+  }
+}
+
+async function handleAdminInner(request, env, url) {
   const db = getDb(env);
   const method = request.method;
   const [, , , resource, ...rest] = url.pathname.split("/");
