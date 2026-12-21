@@ -1,17 +1,14 @@
 // Visitor analytics for Gerbon Movies.
 //
-//  - Everything is stored as DAILY COUNTERS in analytics/{day}_{shard}. No per-visit log is kept.
-//    (4 shards per day, because one Firestore document only takes about 1 write per second.)
-//  - "Unique" is decided with small marker documents (avisits, apv). Creating a marker that already
-//    exists fails with 409, and that failure is what stops a second count. Markers carry `expireAt`,
-//    so a Firestore TTL policy deletes them.
-//  - "Online now" is the presence collection (one small doc per visitor, refreshed by pings).
+//  - Daily counters in stats (day, metric, n). "Unique" is decided with marker docs.
+//  - "Online now" is the presence table (one row per visitor, refreshed by pings).
 //  - Raw IP addresses are never stored. Visitors are identified by a keyed hash (IP_SALT).
 //  - Returning visitors need a first-party cookie (gm_vid: random ID + first day seen).
 //    No cookie when the browser sends Do Not Track / Global Privacy Control, or ANALYTICS_COOKIE = "off".
 //  - Country comes from Cloudflare (request.cf.country), never from the browser.
 
-export const SHARDS = 4;
+import { getDb } from "./db.js";
+
 const COOKIE = "gm_vid";
 const COOKIE_DAYS = 400;
 const PAGES = ["home", "creator", "other"];
@@ -32,18 +29,13 @@ const randomId = (len = 16) => {
   return [...a].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
 };
 const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const hoursFromNow = (h) => new Date(Date.now() + h * 36e5);
 
-// Safe Firestore field name: a-z, 0-9, underscore, never starting with a digit
+// Safe identifier fragment: a-z, 0-9, underscore, never starting with a digit
 const key = (s, max = 32) => {
   let k = String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, max);
   if (/^[0-9]/.test(k)) k = "x" + k;
   return k;
 };
-
-/* One counter write for a day. amounts: { visitors: 1, "countries.GH": 1 } */
-const stat = (db, amounts, day) =>
-  db.inc(`analytics/${day}_${Math.floor(Math.random() * SHARDS)}`, { day }, amounts);
 
 export const countryOf = (request) =>
   /^[A-Z]{2}$/.test(request.cf?.country || "") ? request.cf.country : "ZZ";
@@ -139,7 +131,7 @@ export function handleHit(request, env, ctx, db, url) {
     const identity = cookiesOn ? `v|${firstDay}.${rand}|${day}` : `ip|${ip}|${ua}|${day}`;
 
     ctx.waitUntil(record({
-      env, db, day, kind, page, country, agent, returning, identity,
+      env, day, kind, page, country, agent, returning, identity,
       pwa: b.pwa === 1, source: sourceOf({ ref: b.ref, utm: b.utm }, url.hostname),
     }).catch((e) => console.error("analytics:", e.message)));
 
@@ -153,40 +145,38 @@ export function handleHit(request, env, ctx, db, url) {
 
 // Runs after the response has been sent
 export async function record(c) {
-  const { env, db, day } = c;
+  const { env, day } = c;
+  const db = getDb(env);
   const vh = await hmac(env, c.identity);
+  const at = (h) => new Date(Date.now() + h * 36e5).toISOString();
 
   // 1. Presence ("online now")
-  await db.commit([db.set(`presence/${vh}`, {
-    seen: new Date(), page: c.page, country: c.country, device: c.agent.device, expireAt: hoursFromNow(24),
-  })]);
+  await db.execute({
+    sql: `INSERT INTO presence (id, seen, page, country, device) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET seen=excluded.seen, page=excluded.page`,
+    args: [vh, at(0), c.page, c.country, c.agent.device],
+  });
   if (c.kind === "ping") return;
 
   // 2. One count per visitor per day, with the breakdowns (country, device, browser, OS, source)
-  const counts = {
-    visitors: 1, [c.returning ? "returningVisitors" : "newVisitors"]: 1,
-    ["countries." + c.country]: 1, ["devices." + c.agent.device]: 1,
-    ["browsers." + c.agent.browser]: 1, ["os." + c.agent.os]: 1, ["sources." + c.source]: 1,
-  };
-  if (c.pwa) counts.pwaVisitors = 1;
-  await once(db, `avisits/${day}_${vh}`, stat(db, counts, day));
+  const add = (metric, onlyIfNew) => ({
+    sql: `INSERT INTO stats (day, metric, n)
+          SELECT ?, ?, 1 WHERE ${onlyIfNew ? "NOT EXISTS (SELECT 1 FROM markers WHERE id = ?)" : "true"}
+          ON CONFLICT(day, metric) DO UPDATE SET n = n + 1`,
+    args: onlyIfNew ? [day, metric, onlyIfNew] : [day, metric],
+  });
+  const mark = (id) => ({ sql: "INSERT OR IGNORE INTO markers (id, expireAt) VALUES (?, ?)", args: [id, at(48)] });
 
-  // 3. Page views, plus one count per visitor per page per day
-  const views = { pageviews: 1, ["pages." + c.page]: 1 };
-  const fresh = await once(db, `apv/${day}_${vh}_${c.page}`, stat(db, { ...views, ["pageVisitors." + c.page]: 1 }, day));
-  if (!fresh) await db.commit([stat(db, views, day)]);
-}
+  const visitor = `v_${day}_${vh}`;
+  const pageMarker = `p_${day}_${vh}_${c.page}`;
+  const once = ["visitors", c.returning ? "returningVisitors" : "newVisitors", `countries.${c.country}`,
+    `devices.${c.agent.device}`, `browsers.${c.agent.browser}`, `os.${c.agent.os}`, `sources.${c.source}`];
+  if (c.pwa) once.push("pwaVisitors");
 
-// Creates a marker and applies the write in one commit. A 409 means "already counted": returns false.
-async function once(db, markerPath, write) {
-  try {
-    await db.commit([
-      db.create(markerPath, { day: markerPath.slice(markerPath.indexOf("/") + 1, markerPath.indexOf("/") + 11), expireAt: hoursFromNow(48) }),
-      write,
-    ]);
-    return true;
-  } catch (e) {
-    if (e.status === 409) return false;
-    throw e;
-  }
+  // Counters come before the markers, inside one transaction
+  await db.batch([
+    ...once.map((m) => add(m, visitor)), mark(visitor),
+    add(`pageVisitors.${c.page}`, pageMarker), mark(pageMarker),
+    add("pageviews"), add(`pages.${c.page}`),
+  ], "write");
 }
