@@ -7,8 +7,10 @@ compatibility_date = "2026-10-23"
 ANALYTICS_COOKIE = "on"
 # Set to "off" to stop recording (kill switch). /api/country keeps working.
 ANALYTICS = "on"
+# Turso database URL (not a secret, just the database endpoint)
+TURSO_DATABASE_URL = "libsql://gerbon-mov-emma493.aws-eu-central-1.turso.io"
 # Secrets (never write them here), set with `npx wrangler secret put NAME`:
-#   TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, ADMIN_TOKEN, IP_SALT
+#   TURSO_AUTH_TOKEN, IP_SALT
 
 [triggers]
 crons = ["0 3 * * *"]
