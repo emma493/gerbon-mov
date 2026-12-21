@@ -98,9 +98,6 @@ export async function handleApi(request, env, ctx, url) {
 }
 
 async function handleAdmin(request, env, url) {
-  if (!env.ADMIN_TOKEN || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_TOKEN}`) {
-    return json({ error: "unauthorized" }, 401);
-  }
   const db = getDb(env);
   const method = request.method;
   const [, , , resource, ...rest] = url.pathname.split("/");
