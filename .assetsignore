@@ -13,3 +13,9 @@ package-lock.json
 backup
 db
 scripts
+Turso
+sec
+files
+files.zip
+*.py
+*.md

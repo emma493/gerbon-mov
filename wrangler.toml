@@ -15,6 +15,9 @@ TURSO_DATABASE_URL = "libsql://gerbon-mov-emma493.aws-eu-central-1.turso.io"
 [triggers]
 crons = ["0 3 * * *"]
 
+workers_dev = false
+preview_urls = false
+
 [build]
 command = "npm run build"
 
