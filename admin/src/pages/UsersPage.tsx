@@ -9,9 +9,10 @@ import {
   toggleUserStatus,
   deleteUserDoc,
 } from '../lib/firebase';
-import { formatDuration, formatTimeAgo, getCountryInfo, isUserActiveWithin } from '../lib/utils';
+import { formatDuration, formatTimeAgo, isUserActiveWithin } from '../lib/utils';
 import type { AppType, AuthProvider, DeviceType, ReferralGroup, UserDocument, UserStatus } from '../types';
 import Dropdown from '../components/Dropdown';
+import { Country, Flag, countryName } from '../components/Flag';
 
 const surface = { background: '#1E1F27', border: '1px solid rgba(255,255,255,0.08)' };
 const inputStyle = { background: '#16171D', border: '1px solid rgba(255,255,255,0.1)' };
@@ -45,20 +46,7 @@ function friendlySaveError(e: unknown): string {
 }
 
 const UserRow = memo(function UserRow({
-  u,
-  onEdit,
-  onToggle,
-  onDelete,
-  busy,
-}: {
-  u: UserDocument;
-  onEdit: (u: UserDocument) => void;
-  onToggle: (u: UserDocument) => void;
-  onDelete: (id: string) => void;
-  busy: boolean;
-}) {
-  const country = getCountryInfo(u.country);
-  // Derived presence: heartbeat heuristic — status Online + lastActive <60s.
+
   const online = u.status === 'Online' && isUserActiveWithin(u, 60);
   const appType: AppType = u.appType || (u.isPWA ? 'PWA' : 'Browser');
   const auth: AuthProvider = u.authProvider || 'guest';
@@ -117,10 +105,7 @@ const UserRow = memo(function UserRow({
           </span>
         </div>
         <div className="text-[#8A8B91] text-[12px] mt-1 flex items-center gap-2 flex-wrap">
-          <span>
-            {country.flag} {country.name} ({u.country.toUpperCase()})
-          </span>
-          <span>·</span>
+          <Country code={u.country} />
           <span>{u.deviceType}</span>
           <span>·</span>
           <span className="truncate max-w-[160px]" title={u.trafficSource}>
@@ -176,7 +161,7 @@ type SortKey = 'durationDesc' | 'durationAsc' | 'recentActive' | 'userId';
 
 const DEFAULTS: FormValues = {
   userId: '',
-  country: 'GH',
+  country: 'ZZ',
   deviceType: 'Mobile',
   trafficSource: 'Direct',
   status: 'Online',
@@ -226,7 +211,7 @@ export default function UsersPage() {
   const countries = useMemo(() => {
     const set = new Map<string, number>();
     for (const u of users) {
-      const code = (u.country || 'GH').toUpperCase();
+      const code = (u.country || 'ZZ').toUpperCase();
       set.set(code, (set.get(code) ?? 0) + 1);
     }
     return [...set.entries()].sort((a, b) => b[1] - a[1]);
@@ -244,7 +229,7 @@ export default function UsersPage() {
       const appType = u.appType || (u.isPWA ? 'PWA' : 'Browser');
       if (appFilter !== 'All' && appType !== appFilter) return false;
       if (referralFilter !== 'All' && (u.referralGroup || 'Direct') !== referralFilter) return false;
-      if (countryFilter !== 'all' && u.country.toUpperCase() !== countryFilter.toUpperCase()) return false;
+      if (countryFilter !== 'all' && (u.country || 'ZZ').toUpperCase() !== countryFilter.toUpperCase()) return false;
       if (q) {
         const hay = [u.userId, u.country, u.deviceType, u.trafficSource, u.currentPage, u.authProvider, appType, u.referralGroup].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
@@ -286,7 +271,7 @@ export default function UsersPage() {
     };
     const header = ['userId','country','deviceType','appType','authProvider','referralGroup','trafficSource','status','totalDurationSeconds','videosWatched','totalSaves','totalDownloads','lastActive','firstSeen','currentPage'];
     const lines = filtered.map((u) => [
-      u.userId, u.country.toUpperCase(), u.deviceType,
+      u.userId, (u.country || 'ZZ').toUpperCase(), u.deviceType,
       u.appType || (u.isPWA ? 'PWA' : 'Browser'), u.authProvider || 'guest',
       u.referralGroup || 'Direct', u.trafficSource,
       u.status === 'Online' && isUserActiveWithin(u, 60) ? 'Online' : 'Offline',
@@ -587,14 +572,13 @@ export default function UsersPage() {
               options={[
                 { value: 'all', label: 'All countries', count: users.length },
                 ...countries.map(([code, n]) => {
-                  const info = getCountryInfo(code);
-                  return {
-                    value: code,
-                    label: `${info.flag}  ${code}`,
-                    hint: info.name,
-                    count: n,
-                  };
-                }),
+                    const label = countryName(code);
+                    return {
+                      value: code,
+                      label: <span className="flex items-center gap-1"><Flag code={code} /> {label}</span>,
+                      count: n,
+                    };
+                  }),
               ]}
             />
           </div>

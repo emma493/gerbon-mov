@@ -15,17 +15,24 @@
  */
 
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
-import { LayoutDashboard, UploadCloud, Users, Clapperboard, UserRound, ChartNoAxesColumn } from 'lucide-react';
+import { BrowserRouter, NavLink, Route, Routes, Navigate } from 'react-router-dom';
+import { NAV } from './nav';
 import Sidebar from './components/Sidebar';
 
-// Lazy routes — app shell renders without waiting on page bundles.
+// Lazy routes — app shell renders without waiting for page bundles.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CreatorsPage = lazy(() => import('./pages/CreatorsPage'));
 const VideosPage = lazy(() => import('./pages/VideosPage'));
 const UploadPage = lazy(() => import('./pages/UploadPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const LivePage = lazy(() => import('./pages/reports/LivePage'));
+const AudiencePage = lazy(() => import('./pages/reports/AudiencePage'));
+const CountriesPage = lazy(() => import('./pages/reports/CountriesPage'));
+const DevicesPage = lazy(() => import('./pages/reports/DevicesPage'));
+const SourcesPage = lazy(() => import('./pages/reports/SourcesPage'));
+const ContentPage = lazy(() => import('./pages/reports/ContentPage'));
+const RetentionPage = lazy(() => import('./pages/reports/RetentionPage'));
+const LinksPage = lazy(() => import('./pages/reports/LinksPage'));
 
 function PageFallback() {
   return (
@@ -42,55 +49,14 @@ export default function App() {
         <div className="flex-1 min-w-0">
           <div className="lg:hidden flex items-center gap-2 px-4 py-3 overflow-x-auto" style={{ background: '#16171D', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             <span className="text-white font-black mr-2 shrink-0">Gerbon Movies</span>
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <LayoutDashboard size={15} /> Dashboard
-            </NavLink>
-            <NavLink
-              to="/creators"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <Users size={15} /> Creators
-            </NavLink>
-            <NavLink
-              to="/videos"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <Clapperboard size={15} /> Videos
-            </NavLink>
-            <NavLink
-              to="/upload"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <UploadCloud size={15} /> Upload
-            </NavLink>
-            <NavLink
-              to="/users"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <UserRound size={15} /> Users
-            </NavLink>
-            <NavLink
-              to="/analytics"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`
-              }
-            >
-              <ChartNoAxesColumn size={15} /> Analytics
-            </NavLink>
+            {NAV.flatMap((g) => g.items).map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} end={to === '/'}
+                className={({ isActive }) =>
+                  `shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`}
+              >
+                <Icon size={15} /> {label}
+              </NavLink>
+            ))}
           </div>
           <main className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
             <Suspense fallback={<PageFallback />}>
@@ -100,7 +66,15 @@ export default function App() {
                 <Route path="/videos" element={<VideosPage />} />
                 <Route path="/upload" element={<UploadPage />} />
                 <Route path="/users" element={<UsersPage />} />
-                <Route path="/analytics" element={<AnalyticsPage />} />
+                <Route path="/live" element={<LivePage />} />
+                <Route path="/audience" element={<AudiencePage />} />
+                <Route path="/countries" element={<CountriesPage />} />
+                <Route path="/devices" element={<DevicesPage />} />
+                <Route path="/sources" element={<SourcesPage />} />
+                <Route path="/content" element={<ContentPage />} />
+                <Route path="/retention" element={<RetentionPage />} />
+                <Route path="/links" element={<LinksPage />} />
+                <Route path="/analytics" element={<Navigate to="/audience" replace />} />
               </Routes>
             </Suspense>
           </main>

@@ -69,7 +69,7 @@ export function subscribeToUsers(
     const users: UserDocument[] = (rows || []).map((r) => ({
       id: r.id,
       userId: r.userId || r.id,
-      country: r.country || 'GH',
+      country: r.country || 'ZZ',
       deviceType: (r.deviceType as DeviceType) || 'Mobile',
       trafficSource: r.trafficSource || 'Direct',
       status: (r.status as UserStatus) || 'Offline',
@@ -294,7 +294,7 @@ export function subscribeToEvents(
       utm_medium: r.utm_medium || r.utmMedium || '',
       utm_campaign: r.utm_campaign || r.utmCampaign || '',
       landing_page: r.landing_page || r.landingPage || '',
-      country: r.country || 'GH',
+      country: r.country || 'ZZ',
       country_source: r.country_source || r.countrySource || '',
       details: r.details || '',
     }));
@@ -329,7 +329,7 @@ export function subscribeToRecentEvents(
       utm_medium: r.utm_medium || r.utmMedium || '',
       utm_campaign: r.utm_campaign || r.utmCampaign || '',
       landing_page: r.landing_page || r.landingPage || '',
-      country: r.country || 'GH',
+      country: r.country || 'ZZ',
       country_source: r.country_source || r.countrySource || '',
       details: r.details || '',
     }));
