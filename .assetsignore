@@ -19,3 +19,5 @@ files
 files.zip
 *.py
 *.md
+.localtest
+test

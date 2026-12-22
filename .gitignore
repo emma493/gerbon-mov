@@ -4,6 +4,5 @@ sec/
 .wrangler/
 .dev.vars
 backup/
-db/
-scripts/
 Turso/
+.localtest/

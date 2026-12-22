@@ -2,7 +2,9 @@
   "name": "gerbon-mov",
   "private": true,
   "scripts": {
-    "build": "npm ci && npm --prefix admin ci && npm --prefix admin run build"
+    "build": "npm ci && npm --prefix admin ci && npm --prefix admin run build",
+    "migrate": "node --env-file=.dev.vars scripts/migrate.mjs",
+    "test": "node test/local.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0"
