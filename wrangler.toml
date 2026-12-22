@@ -23,7 +23,7 @@ limit = 240
 period = 60
 
 [triggers]
-crons = ["0 3 * *"]
+crons = ["0 3 * * *"]
 
 [build]
 command = "npm run build"
