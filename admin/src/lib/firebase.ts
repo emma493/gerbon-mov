@@ -66,7 +66,7 @@ export function subscribeToUsers(
   onError?: (err: Error) => void,
 ) {
   return poll<UserDocument[]>('users', 60_000, (rows) => {
-    const users: UserDocument[] = rows.map((r) => ({
+    const users: UserDocument[] = (rows || []).map((r) => ({
       id: r.id,
       userId: r.userId || r.id,
       country: r.country || 'GH',
@@ -151,7 +151,7 @@ export function subscribeToVideos(
   onError?: (err: Error) => void,
 ) {
   return poll<VideoDocument[]>('videos', 60_000, (rows) => {
-    const items: VideoDocument[] = rows.map((r) => ({
+    const items: VideoDocument[] = (rows || []).map((r) => ({
       id: r.id,
       page_url: r.page_url || r.source_webpage || '',
       source_webpage: r.source_webpage || r.page_url || '',
@@ -278,7 +278,7 @@ export function subscribeToEvents(
   onError?: (err: Error) => void,
 ) {
   return poll<TelemetryEventDocument[]>('events', 300_000, (rows) => {
-    const items: TelemetryEventDocument[] = rows.map((r) => ({
+    const items: TelemetryEventDocument[] = (rows || []).map((r) => ({
       id: r.id,
       event_type: r.event_type || 'page_view',
       userId: r.userId || 'ANONYMOUS',
@@ -313,7 +313,7 @@ export function subscribeToRecentEvents(
   onError?: (err: Error) => void,
 ) {
   return poll<TelemetryEventDocument[]>(`events?limit=${Math.max(1, Math.min(count, 100))}`, 60_000, (rows) => {
-    const items: TelemetryEventDocument[] = rows.map((r) => ({
+    const items: TelemetryEventDocument[] = (rows || []).map((r) => ({
       id: r.id,
       event_type: r.event_type || 'page_view',
       userId: r.userId || 'ANONYMOUS',
@@ -343,7 +343,7 @@ export function subscribeToEventVisitors(
 ) {
   return poll<{ userId: string; timestamp: any }[]>('events?type=video_view', 300_000, (rows) => {
     const visitors: { userId: string; timestamp: any }[] = [];
-    for (const r of rows) {
+    for (const r of (rows || [])) {
       const uid = r.userId || '';
       if (!uid || uid === 'ANONYMOUS') continue;
       visitors.push({ userId: uid, timestamp: r.timestamp || new Date() });
@@ -380,7 +380,7 @@ export function subscribeToReferrerEvents(
 ) {
   return poll<ReferrerEvent[]>('events?type=video_view', 300_000, (rows) => {
     const out: ReferrerEvent[] = [];
-    for (const r of rows) {
+    for (const r of (rows || [])) {
       const host = r.referrer_host || r.referrerHost || hostFromReferrer(r.referrer || '');
       out.push({
         userId: r.userId || 'ANONYMOUS',

@@ -16,7 +16,7 @@ export function subscribeToCreators(
   onError?: (err: Error) => void,
 ) {
   return poll('creators', 300_000, (rows) => {
-    const items: CreatorDocument[] = rows.map((r) => ({
+    const items: CreatorDocument[] = (rows || []).map((r) => ({
       id: r.id,
       username: r.username || 'Unnamed',
       avatarUrl: r.avatarUrl || '',

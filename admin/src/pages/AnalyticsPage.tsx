@@ -167,7 +167,7 @@ export default function AnalyticsPage() {
   );
 
   const usersInRange = useMemo(
-    () => (preset === 'all' ? users : users.filter((u) => isUserInDateRange(u, startDate, endDate))),
+    () => (preset === 'all' ? (users || []) : (users || []).filter((u) => isUserInDateRange(u, startDate, endDate))),
     [users, preset, startDate, endDate]
   );
 

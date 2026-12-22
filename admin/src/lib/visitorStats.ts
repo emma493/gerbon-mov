@@ -46,6 +46,22 @@ function addCounts(into: Counts, from: unknown) {
 export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
   const since = dayOf(new Date(Date.now() - (days - 1) * 864e5));
   const data = await api<Record<string, VisitorDay[]>>(`stats?since=${since}`);
+  if (!data) {
+    return {
+      days,
+      series: [],
+      totals: { visitors: 0, newVisitors: 0, returningVisitors: 0, pwaVisitors: 0, pageviews: 0 },
+      returningRate: 0,
+      pagesPerVisitor: 0,
+      countries: {},
+      devices: {},
+      browsers: {},
+      os: {},
+      sources: {},
+      pages: {},
+      pageVisitors: {},
+    };
+  }
 
   const perDay: Record<string, Record<string, number>> = {};
   const maps: Record<string, Counts> = Object.fromEntries(MAPS.map((m) => [m, {}]));
@@ -91,5 +107,5 @@ export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
 /** Visitors seen in the last 3 minutes. */
 export async function fetchOnlineNow(): Promise<number> {
   const data = await api<{ online: number }>('online');
-  return data.online;
+  return data?.online || 0;
 }
