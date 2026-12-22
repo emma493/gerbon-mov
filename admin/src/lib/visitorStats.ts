@@ -45,7 +45,7 @@ function addCounts(into: Counts, from: unknown) {
 
 export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
   const since = dayOf(new Date(Date.now() - (days - 1) * 864e5));
-  const data = await api<Record<string, VisitorDay[]>>(`stats?since=${since}`);
+  const data = await api<(Partial<VisitorReport['totals']> & Partial<Record<typeof MAPS[number], Counts>> & { day: string })[]>(`stats?since=${since}`);
   if (!data) {
     return {
       days,
@@ -66,12 +66,10 @@ export async function fetchVisitorReport(days: number): Promise<VisitorReport> {
   const perDay: Record<string, Record<string, number>> = {};
   const maps: Record<string, Counts> = Object.fromEntries(MAPS.map((m) => [m, {}]));
 
-  for (const dayRows of Object.values(data)) {
-    for (const r of dayRows) {
-      const d = (perDay[r.date] ||= {});
-      for (const f of SCALARS) d[f] = (d[f] || 0) + (typeof r[f] === 'number' ? r[f] : 0);
-      for (const m of MAPS) addCounts(maps[m], r[m]);
-    }
+  for (const r of data) {
+    const d = (perDay[r.day] ||= {});
+    for (const f of SCALARS) d[f] = (d[f] || 0) + (r[f] ?? 0);
+    for (const m of MAPS) addCounts(maps[m], r[m]);
   }
 
   const dates = Array.from({ length: days }, (_, i) => dayOf(new Date(Date.now() - (days - 1 - i) * 864e5)));
