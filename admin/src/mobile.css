@@ -1,0 +1,31 @@
+/* Admin only. Applies below the desktop sidebar breakpoint (1024px). */
+@media (max-width: 1023px) {
+  .m-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px; background: #16171D;
+    border-bottom: 1px solid rgba(255,255,255,.08); }
+  .m-icon { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+  .m-shade { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); }
+  .m-drawer { width: min(82vw, 300px); height: 100%; overflow-y: auto; background: #16171D;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)); }
+  .m-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px;
+    border-radius: 10px; color: #A1A2A7; font-size: 15px; font-weight: 600; }
+  .m-link.m-on { background: rgba(255,43,85,.14); color: #fff; }
+  .m-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid;
+    grid-template-columns: repeat(5, 1fr); background: #16171D; padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(255,255,255,.08); }
+  .m-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 56px; color: #8A8B91; font-size: 11px; font-weight: 700; }
+  .m-tab.m-on { color: #FF2B55; }
+
+  /* Room for the bottom tabs */
+  main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  /* 16px stops iPhone zooming in when a field is tapped */
+  input, select, textarea { font-size: 16px !important; }
+  main button { min-height: 40px; }
+  /* Wide tables scroll inside their card */
+  main table th, main table td { padding-right: 12px; white-space: nowrap; }
+  /* Pop-ups open as bottom sheets above the tabs */
+  div.fixed.inset-0.z-50 { align-items: flex-end !important; padding: 0 !important; }
+  div.fixed.inset-0.z-50 > * { width: 100%; max-width: 100% !important; max-height: 90dvh; overflow-y: auto;
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}

@@ -15,8 +15,9 @@
  */
 
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, NavLink, Route, Routes, Navigate } from 'react-router-dom';
-import { NAV } from './nav';
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import MobileNav from './components/MobileNav';
+import './mobile.css';
 import Sidebar from './components/Sidebar';
 
 // Lazy routes — app shell renders without waiting for page bundles.
@@ -47,17 +48,7 @@ export default function App() {
       <div className="min-h-screen flex" style={{ background: '#0F1014' }}>
         <Sidebar />
         <div className="flex-1 min-w-0">
-          <div className="lg:hidden flex items-center gap-2 px-4 py-3 overflow-x-auto" style={{ background: '#16171D', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <span className="text-white font-black mr-2 shrink-0">Gerbon Movies</span>
-            {NAV.flatMap((g) => g.items).map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} end={to === '/'}
-                className={({ isActive }) =>
-                  `shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[13px] font-bold no-underline ${isActive ? 'text-white bg-[#FF2B55]/[0.14]' : 'text-[#A1A2A7]'}`}
-              >
-                <Icon size={15} /> {label}
-              </NavLink>
-            ))}
-          </div>
+          <MobileNav />
           <main className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
             <Suspense fallback={<PageFallback />}>
               <Routes>

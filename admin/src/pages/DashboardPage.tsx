@@ -151,7 +151,7 @@ export default function DashboardPage() {
           }}
         />
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard icon={<Users size={15} />} label="Creators" value={String(creatorsInRange.length)} sub={rangeLabel} />
         <StatCard
           icon={<Film size={15} />}
