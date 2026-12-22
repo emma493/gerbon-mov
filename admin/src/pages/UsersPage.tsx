@@ -46,6 +46,18 @@ function friendlySaveError(e: unknown): string {
 }
 
 const UserRow = memo(function UserRow({
+  u,
+  onEdit,
+  onToggle,
+  onDelete,
+  busy,
+}: {
+  u: UserDocument;
+  onEdit: (u: UserDocument) => void;
+  onToggle: (u: UserDocument) => void;
+  onDelete: (id: string) => void;
+  busy: boolean;
+}) {
 
   const online = u.status === 'Online' && isUserActiveWithin(u, 60);
   const appType: AppType = u.appType || (u.isPWA ? 'PWA' : 'Browser');
