@@ -120,6 +120,7 @@ export function handleHit(request, env, ctx, db, url) {
     const country = countryOf(request);
     const tp = Math.min(Math.max(Number(b.tp) || 0, 0), 20);
     const agent = parseUA(ua, tp);
+    const city = String(request.cf?.city || "").slice(0, 40);
 
     // Visitor identity: a first-party cookie, unless the person opted out of tracking
     const cookiesOn = env.ANALYTICS_COOKIE !== "off" && b.dnt !== 1;
@@ -132,7 +133,7 @@ export function handleHit(request, env, ctx, db, url) {
 
     ctx.waitUntil(record({
       env, day, kind, page, country, agent, returning, identity,
-      pwa: b.pwa === 1, source: sourceOf({ ref: b.ref, utm: b.utm }, url.hostname),
+      pwa: b.pwa === 1, source: sourceOf({ ref: b.ref, utm: b.utm }, url.hostname), city,
     }).catch((e) => console.error("analytics:", e.message)));
 
     const headers = new Headers();
@@ -172,11 +173,13 @@ export async function record(c) {
   const once = ["visitors", c.returning ? "returningVisitors" : "newVisitors", `countries.${c.country}`,
     `devices.${c.agent.device}`, `browsers.${c.agent.browser}`, `os.${c.agent.os}`, `sources.${c.source}`];
   if (c.pwa) once.push("pwaVisitors");
+  if (c.city) once.push(`cities.${c.country}|${c.city}`);
 
   // Counters come before the markers, inside one transaction
   await db.batch([
     ...once.map((m) => add(m, visitor)), mark(visitor),
     add(`pageVisitors.${c.page}`, pageMarker), mark(pageMarker),
     add("pageviews"), add(`pages.${c.page}`),
+    add(`hours.${new Date().toISOString().slice(11, 13)}`),
   ], "write");
 }

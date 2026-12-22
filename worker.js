@@ -1,6 +1,8 @@
 import { handleCountry, handleHit } from "./worker/analytics.js";
 import { handleApi } from "./worker/api.js";
+import { follow } from "./worker/reports.js";
 import { runCron } from "./worker/cron.js";
+import { getDb } from "./worker/db.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -17,6 +19,10 @@ export default {
         console.error("api:", request.method, url.pathname, e.stack || e.message);
         return Response.json({ error: "server error" }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
+    }
+    if (url.pathname.startsWith("/go/")) {
+      try { return await follow(request, env, ctx, url, getDb(env)); }
+      catch (e) { console.error("link:", e.message); return Response.redirect(url.origin + "/", 302); }
     }
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 404) return res;

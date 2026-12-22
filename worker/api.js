@@ -1,4 +1,5 @@
 import { getDb, now } from "./db.js";
+import * as reports from "./reports.js";
 
 const json = (data, status = 200, headers = {}) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -238,6 +239,16 @@ async function handleAdminInner(request, env, url) {
   }
   if (resource === "videos" && id === "bulk" && method === "POST") return bulkVideos(db, body);
   if (resource === "summary" && method === "GET") return summary(db, url);
+
+  if (resource === "report" && method === "GET") return json(await reports.report(q, url));
+  if (resource === "country" && method === "GET") return json(await reports.countryDetail(q, url, id));
+  if (resource === "report-content" && method === "GET") return json(await reports.contentReport(q, url));
+  if (resource === "retention" && method === "GET") return json(await reports.retention(q, url));
+  if (resource === "live" && method === "GET") return json(await reports.live(q));
+  if (resource === "links") {
+    const out = await reports.links(q, url, method, id, body);
+    return out ? json(out) : json({ error: "use a-z, 0-9, _ for the name and a path on this site" }, 400);
+  }
 
   if (COLS[resource]) {
     if (method === "GET") {

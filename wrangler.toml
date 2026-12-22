@@ -31,7 +31,7 @@ command = "npm run build"
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/vidadmins", "/vidadmins/*", "/api/*"]
+run_worker_first = ["/vidadmins", "/vidadmins/*", "/api/*", "/go/*"]
 
 [observability]
 enabled = true
