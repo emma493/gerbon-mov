@@ -1,4 +1,3 @@
-import { formatCount, persistLike } from "../../vid.js";
 import { store, writeJson } from "../store.js";
 
 /* js/features/likes.js — guest like button + double-tap heart only.
@@ -7,7 +6,6 @@ import { store, writeJson } from "../store.js";
 export async function init(ctx) {
   const likeBtn = document.querySelector(".like-btn");
   const likeHeart = document.querySelector(".like-heart");
-  const likeCountEl = document.querySelector(".like-count");
   const playerRegion = document.getElementById("player-region");
   const video = document.getElementById("main-video");
   if (!likeBtn) return;
@@ -31,17 +29,12 @@ export async function init(ctx) {
     if (liked) store.likedMap[store.videoId] = true;
     else delete store.likedMap[store.videoId];
     writeJson("shortxx_liked", store.likedMap);
-    if (store.current) {
-      store.current.likes = Math.max(0, (store.current.likes || 0) + (liked ? 1 : -1));
-    }
-    if (likeCountEl) likeCountEl.textContent = formatCount(store.current ? store.current.likes : 0);
     paintLike();
     if (likeHeart) {
       likeHeart.classList.remove("sx-pop");
       void likeHeart.offsetWidth;
       likeHeart.classList.add("sx-pop");
     }
-    persistLike(store.videoId, liked);
   };
 
   // Center-screen tap feedback (play/pause flash). Ported from the previous

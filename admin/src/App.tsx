@@ -21,19 +21,10 @@ import './mobile.css';
 import Sidebar from './components/Sidebar';
 
 // Lazy routes — app shell renders without waiting for page bundles.
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const VisitorsPage = lazy(() => import('./pages/VisitorsPage'));
 const CreatorsPage = lazy(() => import('./pages/CreatorsPage'));
 const VideosPage = lazy(() => import('./pages/VideosPage'));
 const UploadPage = lazy(() => import('./pages/UploadPage'));
-const UsersPage = lazy(() => import('./pages/UsersPage'));
-const LivePage = lazy(() => import('./pages/reports/LivePage'));
-const AudiencePage = lazy(() => import('./pages/reports/AudiencePage'));
-const CountriesPage = lazy(() => import('./pages/reports/CountriesPage'));
-const DevicesPage = lazy(() => import('./pages/reports/DevicesPage'));
-const SourcesPage = lazy(() => import('./pages/reports/SourcesPage'));
-const ContentPage = lazy(() => import('./pages/reports/ContentPage'));
-const RetentionPage = lazy(() => import('./pages/reports/RetentionPage'));
-const LinksPage = lazy(() => import('./pages/reports/LinksPage'));
 
 function PageFallback() {
   return (
@@ -52,20 +43,11 @@ export default function App() {
           <main className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
             <Suspense fallback={<PageFallback />}>
               <Routes>
-                <Route path="/" element={<DashboardPage />} />
+                <Route path="/" element={<VisitorsPage />} />
                 <Route path="/creators" element={<CreatorsPage />} />
                 <Route path="/videos" element={<VideosPage />} />
                 <Route path="/upload" element={<UploadPage />} />
-                <Route path="/users" element={<UsersPage />} />
-                <Route path="/live" element={<LivePage />} />
-                <Route path="/audience" element={<AudiencePage />} />
-                <Route path="/countries" element={<CountriesPage />} />
-                <Route path="/devices" element={<DevicesPage />} />
-                <Route path="/sources" element={<SourcesPage />} />
-                <Route path="/content" element={<ContentPage />} />
-                <Route path="/retention" element={<RetentionPage />} />
-                <Route path="/links" element={<LinksPage />} />
-                <Route path="/analytics" element={<Navigate to="/audience" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
           </main>

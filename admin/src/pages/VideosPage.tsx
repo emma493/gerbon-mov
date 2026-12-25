@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Clapperboard, Download, Eye, Heart, Loader2, Search, Trash2, Tags } from 'lucide-react';
+import { Clapperboard, Download, Loader2, Search, Trash2, Tags } from 'lucide-react';
 import {
   subscribeToVideos,
   deleteVideoDoc,
@@ -72,15 +72,6 @@ const VideoRow = memo(function VideoRow({
       )}
       <div className="text-[#8A8B91] text-[12px] font-mono truncate" title={v.direct_url}>
         {v.direct_url}
-      </div>
-
-      <div className="flex items-center gap-4 text-[#8A8B91] text-[12px]">
-        <span className="flex items-center gap-1">
-          <Eye size={13} /> {(v.views ?? 0).toLocaleString()}
-        </span>
-        <span className="flex items-center gap-1">
-          <Heart size={13} /> {(v.likes ?? 0).toLocaleString()}
-        </span>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">

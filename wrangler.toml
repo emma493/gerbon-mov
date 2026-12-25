@@ -11,7 +11,6 @@ ANALYTICS_COOKIE = "on"
 ANALYTICS = "on"
 # Turso database URL (not a secret, just the database endpoint)
 TURSO_DATABASE_URL = "libsql://gerbon-mov-emma493.aws-eu-central-1.turso.io"
-EVENT_RETENTION_DAYS = "90"
 # Secrets (never write them here), set with `npx wrangler secret put NAME`:
 #   TURSO_AUTH_TOKEN, IP_SALT
 
@@ -23,7 +22,7 @@ limit = 240
 period = 60
 
 [triggers]
-crons = ["0 3 * * *"]
+crons = []
 
 [build]
 command = "npm run build"

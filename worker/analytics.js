@@ -1,17 +1,10 @@
-// Visitor analytics for Gerbon Movies.
-//
-//  - Daily counters in stats (day, metric, n). "Unique" is decided with marker docs.
-//  - "Online now" is the presence table (one row per visitor, refreshed by pings).
-//  - Raw IP addresses are never stored. Visitors are identified by a keyed hash (IP_SALT).
-//  - Returning visitors need a first-party cookie (gm_vid: random ID + first day seen).
-//    No cookie when the browser sends Do Not Track / Global Privacy Control, or ANALYTICS_COOKIE = "off".
-//  - Country comes from Cloudflare (request.cf.country), never from the browser.
+// Visitor analytics: one row per visitor per day in the visits table. Nothing else is written.
+// Raw IP addresses are never stored.
 
 import { getDb } from "./db.js";
 
 const COOKIE = "gm_vid";
 const COOKIE_DAYS = 400;
-const PAGES = ["home", "creator", "other"];
 const BOT = /bot|crawl|spider|preview|curl|wget|headless|lighthouse|pingdom|uptime|monitor|slurp/i;
 
 const encoder = new TextEncoder();
@@ -91,95 +84,53 @@ export function sourceOf({ ref, utm }, ownHost) {
   return key(host, 40) || "other";
 }
 
-/* ---------- GET /api/country : used by js/features/telemetry.js (vid.js resolveCountry) ---------- */
+/* ---------- GET /api/country ---------- */
 export function handleCountry(request) {
   const code = /^[A-Z]{2}$/.test(request.cf?.country || "") ? request.cf.country : "";
-  return new Response(JSON.stringify({ code }), {
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
+  return Response.json({ code }, { headers: { "Cache-Control": "no-store" } });
 }
 
-/* ---------- POST /api/hit : the page beacon ---------- */
+/* ---------- POST /api/hit ---------- */
 const noContent = (headers) => new Response(null, { status: 204, headers });
+const hostOf = (ref) => {
+  try { return new URL(ref).hostname.replace(/^www\./, "").slice(0, 80); } catch { return ""; }
+};
 
-export function handleHit(request, env, ctx, db, url) {
+export async function handleHit(request, env, ctx, url) {
   if (env.ANALYTICS === "off" || request.method !== "POST") return noContent();
-  // Only our own pages may report (cross-site posts are ignored)
   const origin = request.headers.get("Origin");
   if ((origin && origin !== url.origin) || request.headers.get("Sec-Fetch-Site") === "cross-site") return noContent();
   const ua = request.headers.get("User-Agent") || "";
   if (!ua || BOT.test(ua) || Number(request.headers.get("Content-Length") || 0) > 2000) return noContent();
+  const b = await request.json().catch(() => null);
+  // Old cached pages still send pings: ignore them
+  if (!b || typeof b !== "object" || b.kind === "ping") return noContent();
 
-  return (async () => {
-    const b = await request.json().catch(() => null);
-    if (!b || typeof b !== "object") return noContent();
+  const day = dayOf();
+  const cookiesOn = env.ANALYTICS_COOKIE !== "off" && b.dnt !== 1;
+  const found = cookiesOn && (request.headers.get("Cookie") || "")
+    .match(new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d{4}-\\d{2}-\\d{2})\\.([a-z0-9]{16})`));
+  const firstDay = found && isDay(found[1]) && found[1] <= day ? found[1] : day;
+  const rand = found ? found[2] : randomId(16);
+  const identity = cookiesOn ? `v|${firstDay}.${rand}|${day}`
+    : `ip|${request.headers.get("CF-Connecting-IP") || ""}|${ua}|${day}`;
+  const agent = parseUA(ua, Math.min(Math.max(Number(b.tp) || 0, 0), 20));
+  const host = hostOf(b.ref);
+  const own = url.hostname.replace(/^www\./, "");
 
-    const day = dayOf();
-    const kind = b.kind === "ping" ? "ping" : "view";
-    const page = PAGES.includes(b.page) ? b.page : "other";
-    const country = countryOf(request);
-    const tp = Math.min(Math.max(Number(b.tp) || 0, 0), 20);
-    const agent = parseUA(ua, tp);
-    const city = String(request.cf?.city || "").slice(0, 40);
-
-    // Visitor identity: a first-party cookie, unless the person opted out of tracking
-    const cookiesOn = env.ANALYTICS_COOKIE !== "off" && b.dnt !== 1;
-    const found = cookiesOn && (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d{4}-\\d{2}-\\d{2})\\.([a-z0-9]{16})`));
-    const firstDay = found && isDay(found[1]) && found[1] <= day ? found[1] : day;
-    const rand = found ? found[2] : randomId(16);
-    const returning = !!found && firstDay < day;
-    const ip = request.headers.get("CF-Connecting-IP") || "";
-    const identity = cookiesOn ? `v|${firstDay}.${rand}|${day}` : `ip|${ip}|${ua}|${day}`;
-
-    ctx.waitUntil(record({
-      env, day, kind, page, country, agent, returning, identity,
-      pwa: b.pwa === 1, source: sourceOf({ ref: b.ref, utm: b.utm }, url.hostname), city,
-    }).catch((e) => console.error("analytics:", e.message)));
-
-    const headers = new Headers();
-    if (cookiesOn) {
-      headers.append("Set-Cookie", `${COOKIE}=${firstDay}.${rand}; Max-Age=${COOKIE_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax`);
-    }
-    return noContent(headers);
-  })();
-}
-
-// Runs after the response has been sent
-export async function record(c) {
-  const { env, day } = c;
-  const db = getDb(env);
-  const vh = await hmac(env, c.identity);
-  const at = (h) => new Date(Date.now() + h * 36e5).toISOString();
-
-  // 1. Presence ("online now")
-  await db.execute({
-    sql: `INSERT INTO presence (id, seen, page, country, device) VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET seen=excluded.seen, page=excluded.page`,
-    args: [vh, at(0), c.page, c.country, c.agent.device],
+  const save = async () => getDb(env).execute({
+    // A repeat visit on the same day is ignored, so it writes nothing
+    sql: `INSERT OR IGNORE INTO visits (day, vid, is_return, country, city, source, referrer, device, browser, os)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [day, await hmac(env, identity), Number(!!found && firstDay < day), countryOf(request),
+      String(request.cf?.city || "").slice(0, 40), sourceOf({ ref: b.ref, utm: b.utm }, url.hostname),
+      host === own ? "" : host, agent.device, agent.browser, agent.os],
   });
-  if (c.kind === "ping") return;
+  ctx.waitUntil(save().catch((e) => console.error("analytics:", e.message)));
 
-  // 2. One count per visitor per day, with the breakdowns (country, device, browser, OS, source)
-  const add = (metric, onlyIfNew) => ({
-    sql: `INSERT INTO stats (day, metric, n)
-          SELECT ?, ?, 1 WHERE ${onlyIfNew ? "NOT EXISTS (SELECT 1 FROM markers WHERE id = ?)" : "true"}
-          ON CONFLICT(day, metric) DO UPDATE SET n = n + 1`,
-    args: onlyIfNew ? [day, metric, onlyIfNew] : [day, metric],
-  });
-  const mark = (id) => ({ sql: "INSERT OR IGNORE INTO markers (id, expireAt) VALUES (?, ?)", args: [id, at(48)] });
-
-  const visitor = `v_${day}_${vh}`;
-  const pageMarker = `p_${day}_${vh}_${c.page}`;
-  const once = ["visitors", c.returning ? "returningVisitors" : "newVisitors", `countries.${c.country}`,
-    `devices.${c.agent.device}`, `browsers.${c.agent.browser}`, `os.${c.agent.os}`, `sources.${c.source}`];
-  if (c.pwa) once.push("pwaVisitors");
-  if (c.city) once.push(`cities.${c.country}|${c.city}`);
-
-  // Counters come before the markers, inside one transaction
-  await db.batch([
-    ...once.map((m) => add(m, visitor)), mark(visitor),
-    add(`pageVisitors.${c.page}`, pageMarker), mark(pageMarker),
-    add("pageviews"), add(`pages.${c.page}`),
-    add(`hours.${new Date().toISOString().slice(11, 13)}`),
-  ], "write");
+  const headers = new Headers();
+  if (cookiesOn) {
+    headers.append("Set-Cookie", `${COOKIE}=${firstDay}.${rand}; Max-Age=${COOKIE_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax`);
+  }
+  return noContent(headers);
 }
