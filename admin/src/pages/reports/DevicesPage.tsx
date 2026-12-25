@@ -5,7 +5,7 @@ type Row = { name: string; n: number };
 
 export default function DevicesPage() {
   const [days, setDays] = useState(30);
-  const { data, error } = useData<any>(`/api/admin/visitors?days=${days}`);
+  const { data, error } = useData<any>(`visitors?days=${days}`);
 
   const total = data?.daily.reduce((s, d: any) => s + d.visitors, 0) ?? 0;
   const devices = data?.devices || [];
