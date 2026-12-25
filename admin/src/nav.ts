@@ -1,5 +1,5 @@
 import { LayoutDashboard, UploadCloud, Users, Clapperboard, UserRound, Radio, ChartNoAxesColumn,
-  Globe, Smartphone, Share2, Film, Repeat, Link2 } from 'lucide-react';
+  Globe, Smartphone, Share2, Film, Repeat, Link2, Monitor, Layers, Globe as GlobeIcon, Smartphone as SmartphoneIcon } from 'lucide-react';
 
 export const NAV = [
   { title: 'Manage', items: [
@@ -10,13 +10,11 @@ export const NAV = [
     { to: '/users', label: 'Users', icon: UserRound },
   ] },
   { title: 'Analytics', items: [
-    { to: '/live', label: 'Live', icon: Radio },
-    { to: '/audience', label: 'Audience', icon: ChartNoAxesColumn },
     { to: '/countries', label: 'Countries', icon: Globe },
-    { to: '/devices', label: 'Devices', icon: Smartphone },
-    { to: '/sources', label: 'Traffic Sources', icon: Share2 },
-    { to: '/content', label: 'Content', icon: Film },
-    { to: '/retention', label: 'Retention', icon: Repeat },
-    { to: '/links', label: 'Tracked Links', icon: Link2 },
+    { to: '/cities', label: 'Cities', icon: Smartphone },
+    { to: '/referrers', label: 'Referrers', icon: Share2 },
+    { to: '/devices', label: 'Devices', icon: Monitor },
+    { to: '/browsers', label: 'Browsers', icon: Film },
+    { to: '/os', label: 'Operating Systems', icon: Layers },
   ] },
 ];

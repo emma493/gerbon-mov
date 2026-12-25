@@ -26,6 +26,14 @@ const CreatorsPage = lazy(() => import('./pages/CreatorsPage'));
 const VideosPage = lazy(() => import('./pages/VideosPage'));
 const UploadPage = lazy(() => import('./pages/UploadPage'));
 
+// Analytics pages
+const CountriesPage = lazy(() => import('./pages/reports/CountriesPage'));
+const CitiesPage = lazy(() => import('./pages/reports/CitiesPage'));
+const ReferrersPage = lazy(() => import('./pages/reports/ReferrersPage'));
+const DevicesPage = lazy(() => import('./pages/reports/DevicesPage'));
+const BrowsersPage = lazy(() => import('./pages/reports/BrowsersPage'));
+const OsPage = lazy(() => import('./pages/reports/OsPage'));
+
 function PageFallback() {
   return (
     <div className="rounded-[14px] min-h-[240px] animate-pulse" style={{ background: '#1E1F27' }} />
@@ -47,6 +55,12 @@ export default function App() {
                 <Route path="/creators" element={<CreatorsPage />} />
                 <Route path="/videos" element={<VideosPage />} />
                 <Route path="/upload" element={<UploadPage />} />
+                <Route path="/countries" element={<CountriesPage />} />
+                <Route path="/cities" element={<CitiesPage />} />
+                <Route path="/referrers" element={<ReferrersPage />} />
+                <Route path="/devices" element={<DevicesPage />} />
+                <Route path="/browsers" element={<BrowsersPage />} />
+                <Route path="/os" element={<OsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
