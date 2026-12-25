@@ -12,8 +12,8 @@ export default function VisitorsPage() {
     <Page title="Visitors" about="Every visit to the site. Visitors are counted once per day." days={days} setDays={setDays} error={error}>
       <div className="grid gap-4 md:grid-cols-3">
         <Stat label="Total visitors" value={total.toLocaleString()} />
-        <Stat label="New" value={(total - returning).toLocaleString()} />
-        <Stat label="Returning" value={returning.toLocaleString()} />
+        <Stat label="New" value={`${total === 0 ? '0' : Math.round(((total - returning) / total) * 100)}%`} />
+        <Stat label="Returning" value={`${total === 0 ? '0' : Math.round((returning / total) * 100)}%`} />
       </div>
 
       <Card title="Visitors per day">
