@@ -79,13 +79,11 @@ export default function VisitorInsights() {
 
   useEffect(() => { void load(); }, [load]);
 
-  // "Online now" refreshes every 20 seconds
+  // "Online now" loads once per page load
   useEffect(() => {
     let alive = true;
-    const tick = () => fetchOnlineNow().then((n) => alive && setOnline(n)).catch(() => {});
-    void tick();
-    const t = setInterval(tick, 20000);
-    return () => { alive = false; clearInterval(t); };
+    fetchOnlineNow().then((n) => alive && setOnline(n)).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   const t = report?.totals;
@@ -147,7 +145,7 @@ export default function VisitorInsights() {
           <div className="text-[#8A8B91] text-[12px] font-bold uppercase tracking-[0.12em]">Online now (last 3 minutes)</div>
           <div className="text-white text-[28px] font-black tabular-nums leading-tight">{online === null ? '…' : num(online)}</div>
         </div>
-        <div className="text-[#8A8B91] text-[12px] ml-auto hidden sm:block">visitors with the site open · refreshes every 20 s</div>
+        <div className="text-[#8A8B91] text-[12px] ml-auto hidden sm:block">visitors with the site open · reload the page to update</div>
       </div>
 
       {/* KPI tiles */}

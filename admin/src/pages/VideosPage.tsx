@@ -305,7 +305,7 @@ export default function VideosPage() {
           <h1 className="text-white text-[22px] font-extrabold tracking-tight">Videos</h1>
           <p className="text-[#8A8B91] text-[13px] mt-1">
             {connected
-              ? `${filtered.length} of ${videos.length} video${videos.length === 1 ? '' : 's'} · live`
+              ? `${filtered.length} of ${videos.length} video${videos.length === 1 ? '' : 's'}`
               : 'Connecting…'}
           </p>
         </div>

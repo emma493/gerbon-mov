@@ -135,7 +135,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-white text-[22px] font-extrabold tracking-tight">Dashboard</h1>
           <p className="text-[#8A8B91] text-[13px] mt-1">
-            {live ? `Live — Firestore real-time · ${rangeLabel}` : 'Connecting to Firestore…'}
+            {live ? `Reload to update · ${rangeLabel}` : 'Loading…'}
           </p>
         </div>
         <DateRangeFilter

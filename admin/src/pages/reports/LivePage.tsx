@@ -8,7 +8,7 @@ const group = (rows: Row[], key: 'country' | 'page' | 'device') =>
 export default function LivePage() {
   const { data = [], error } = useData<Row[]>('live', 20_000);
   return (
-    <Page title="Live" about="Who is on the site in the last 3 minutes. Refreshes every 20 seconds." error={error}>
+    <Page title="Live" about="Who is on the site in the last 3 minutes. Reload the page to update." error={error}>
       <Stat label="Online now" value={data.reduce((s, r) => s + r.n, 0)} />
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="Countries"><Bars data={group(data, 'country')} label={(c) => <Country code={c} />} /></Card>

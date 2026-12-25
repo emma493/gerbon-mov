@@ -372,7 +372,7 @@ export default function UsersPage() {
           <h1 className="text-white text-[22px] font-extrabold tracking-tight">Users</h1>
           <p className="text-[#8A8B91] text-[13px] mt-1">
             {connected
-              ? `${filtered.length} of ${users.length} user${users.length === 1 ? '' : 's'} · ${onlineCount} online · live`
+              ? `${filtered.length} of ${users.length} user${users.length === 1 ? '' : 's'} · ${onlineCount} online`
               : 'Connecting…'}
           </p>
         </div>

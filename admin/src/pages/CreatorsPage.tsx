@@ -348,7 +348,7 @@ export default function CreatorsPage() {
         <div>
           <h1 className="text-white text-[22px] font-extrabold tracking-tight">Creators</h1>
           <p className="text-[#8A8B91] text-[13px] mt-1">
-            {connected ? `${creators.length} creator${creators.length === 1 ? '' : 's'} · live` : 'Connecting…'}
+            {connected ? `${creators.length} creator${creators.length === 1 ? '' : 's'}` : 'Connecting…'}
           </p>
         </div>
         <button
