@@ -1,4 +1,4 @@
-import { LayoutDashboard, UploadCloud, Users, Clapperboard, UserRound, Radio, ChartNoAxesColumn,
+import { LayoutDashboard, UploadCloud, Clapperboard, UserRound, Radio, ChartNoAxesColumn,
   Globe, Smartphone, Share2, Film, Repeat, Link2, Monitor, Layers, Globe as GlobeIcon, Smartphone as SmartphoneIcon } from 'lucide-react';
 
 export const NAV = [
@@ -7,7 +7,6 @@ export const NAV = [
     { to: '/creators', label: 'Creators', icon: Users },
     { to: '/videos', label: 'Videos', icon: Clapperboard },
     { to: '/upload', label: 'Upload', icon: UploadCloud },
-    { to: '/users', label: 'Users', icon: UserRound },
   ] },
   { title: 'Analytics', items: [
     { to: '/countries', label: 'Countries', icon: Globe },
