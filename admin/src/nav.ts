@@ -1,4 +1,4 @@
-import { LayoutDashboard, UploadCloud, Clapperboard, UserRound, Radio, ChartNoAxesColumn,
+import { LayoutDashboard, UploadCloud, Clapperboard, UserRound, Users, Radio, ChartNoAxesColumn,
   Globe, Smartphone, Share2, Film, Repeat, Link2, Monitor, Layers, Globe as GlobeIcon, Smartphone as SmartphoneIcon } from 'lucide-react';
 
 export const NAV = [
