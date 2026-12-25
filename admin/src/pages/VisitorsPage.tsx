@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Page, Card, Stat, Bars, useData } from '../../components/report';
+import { Page, Card, Stat, Bars, useData } from '../components/report';
 
 export default function VisitorsPage() {
   const [days, setDays] = useState(30);
