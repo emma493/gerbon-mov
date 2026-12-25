@@ -75,11 +75,23 @@ async function bulkVideos(db, body) {
 async function visitors(db, url) {
   const days = Math.max(1, Math.min(Number(url.searchParams.get("days")) || 30, 365));
   const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
-  const top = (col) => ({
-    sql: `SELECT ${col} AS name, COUNT(*) AS n FROM visits WHERE day >= ? GROUP BY ${col} ORDER BY n DESC LIMIT 20`,
-    args: [since],
-  });
-  const names = ["countries", "cities", "referrers", "sources", "devices", "browsers", "os"];
+  const colMap = {
+    countries: "country",
+    cities: "city",
+    referrers: "referrer",
+    sources: "source",
+    devices: "device",
+    browsers: "browser",
+    os: "os",
+  };
+  const names = Object.keys(colMap);
+  const top = (col) => {
+    const colName = colMap[col];
+    return {
+      sql: `SELECT ${colName} AS name, COUNT(*) AS n FROM visits WHERE day >= ? GROUP BY ${colName} ORDER BY n DESC LIMIT 20`,
+      args: [since],
+    };
+  };
   const [daily, ...rest] = await db.batch([
     { sql: `SELECT day, COUNT(*) AS visitors, SUM(is_return) AS back FROM visits
             WHERE day >= ? GROUP BY day ORDER BY day DESC`, args: [since] },
