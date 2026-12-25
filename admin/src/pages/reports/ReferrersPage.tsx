@@ -8,7 +8,7 @@ export default function ReferrersPage() {
   const { data, error } = useData<any>(`visitors?days=${days}`);
 
   const total = data?.daily.reduce((s, d: any) => s + d.visitors, 0) ?? 0;
-  const referrers = data?.referrers || [];
+  const referrers = (data?.referrers || []).map((r: Row) => ({ ...r, name: r.name || 'direct' }));
   const referrersSorted = [...referrers].sort((a: Row, b: Row) => b.n - a.n);
 
   return (

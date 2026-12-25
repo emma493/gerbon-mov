@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Page, Card, Stat, Bars, useData } from '../../components/report';
-import { Country } from '../../components/Flag';
+import { Country, countryName } from '../../components/Flag';
 
 type Row = { name: string; n: number };
 
@@ -16,7 +16,7 @@ export default function CountriesPage() {
     <Page title="Countries" about="Visitor countries ranked by visit count." days={days} setDays={setDays} error={error}>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Stat label="Total countries" value={countriesSorted.length} />
-        <Stat label="Top country" value={countriesSorted[0]?.name || '—'} />
+        <Stat label="Top country" value={countriesSorted[0] ? countryName(countriesSorted[0].name) : '—'} />
         <Stat label="Top country visitors" value={countriesSorted[0]?.n?.toLocaleString() || '0'} />
         <Stat label="Total visitors" value={total.toLocaleString()} />
       </div>
@@ -25,10 +25,7 @@ export default function CountriesPage() {
         <Bars
           data={Object.fromEntries(countriesSorted.map((r) => [r.name, r.n]))}
           label={(c: string) => (
-            <span className="flex items-center gap-2">
-              <Country code={c} />
-              {countryName(c)}
-            </span>
+            <Country code={c} />
           )}
           limit={25}
         />
