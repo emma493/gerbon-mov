@@ -71,8 +71,13 @@ async function bulkVideos(db, body) {
   return json({ saved: good.length, skipped: items.length - good.length });
 }
 
+// Repeat requests within a minute are served from memory, so they read no rows
+const seen = new Map();
+
 // Everything the admin Visitors page shows
 async function visitors(db, url) {
+  const hit = seen.get(url.search);
+  if (hit && Date.now() - hit.at < 60_000) return json(hit.body);
   const days = Math.max(1, Math.min(Number(url.searchParams.get("days")) || 30, 365));
   const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
   const colMap = {
@@ -87,8 +92,10 @@ async function visitors(db, url) {
   const names = Object.keys(colMap);
   const top = (col) => {
     const colName = colMap[col];
+    const extra = col === "cities" ? ", AVG(lat) AS lat, AVG(lon) AS lon" : "";
+    const limit = col === "countries" ? 250 : 20;
     return {
-      sql: `SELECT ${colName} AS name, COUNT(*) AS n FROM visits WHERE day >= ? GROUP BY ${colName} ORDER BY n DESC LIMIT 20`,
+      sql: `SELECT ${colName} AS name, COUNT(*) AS n${extra} FROM visits WHERE day >= ? GROUP BY ${colName} ORDER BY n DESC LIMIT ${limit}`,
       args: [since],
     };
   };
@@ -97,7 +104,22 @@ async function visitors(db, url) {
             WHERE day >= ? GROUP BY day ORDER BY day DESC`, args: [since] },
     ...names.map((n) => top(n)),
   ], "read");
-  return json({ daily: daily.rows, ...Object.fromEntries(names.map((n, i) => [n, rest[i].rows])) });
+  const body = { daily: daily.rows, ...Object.fromEntries(names.map((n, i) => [n, rest[i].rows])) };
+
+  // Only the Dashboard asks for this: one total for the previous period, not every breakdown again
+  if (url.searchParams.has("compare")) {
+    const before = new Date(Date.now() - (days * 2 - 1) * 864e5).toISOString().slice(0, 10);
+    const [prev, first, hourly] = await db.batch([
+      { sql: `SELECT COUNT(*) AS visitors, COALESCE(SUM(is_return), 0) AS back FROM visits WHERE day >= ? AND day < ?`, args: [before, since] },
+      "SELECT MIN(day) AS day FROM visits",
+      { sql: `SELECT hour, COUNT(*) AS visitors, SUM(is_return) AS back FROM visits
+              WHERE day = ? AND hour IS NOT NULL GROUP BY hour`, args: [new Date().toISOString().slice(0, 10)] },
+    ], "read");
+    body.prev = first.rows[0].day && first.rows[0].day <= before ? prev.rows[0] : null;
+    body.hourly = hourly.rows;
+  }
+  seen.set(url.search, { at: Date.now(), body });
+  return json(body);
 }
 
 async function handleAdmin(request, env, ctx, url) {

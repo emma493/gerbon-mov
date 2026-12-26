@@ -90,6 +90,9 @@ export function handleCountry(request) {
   return Response.json({ code }, { headers: { "Cache-Control": "no-store" } });
 }
 
+// City-level position, rounded to about 11 km
+const coord = (v) => (v && Number.isFinite(Number(v)) ? Math.round(Number(v) * 10) / 10 : null);
+
 /* ---------- POST /api/hit ---------- */
 const noContent = (headers) => new Response(null, { status: 204, headers });
 const hostOf = (ref) => {
@@ -120,11 +123,12 @@ export async function handleHit(request, env, ctx, url) {
 
   const save = async () => getDb(env).execute({
     // A repeat visit on the same day is ignored, so it writes nothing
-    sql: `INSERT OR IGNORE INTO visits (day, vid, is_return, country, city, source, referrer, device, browser, os)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT OR IGNORE INTO visits (day, vid, is_return, country, city, source, referrer, device, browser, os, hour, lat, lon)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [day, await hmac(env, identity), Number(!!found && firstDay < day), countryOf(request),
       String(request.cf?.city || "").slice(0, 40), sourceOf({ ref: b.ref, utm: b.utm }, url.hostname),
-      host === own ? "" : host, agent.device, agent.browser, agent.os],
+      host === own ? "" : host, agent.device, agent.browser, agent.os,
+      new Date().getUTCHours(), coord(request.cf?.latitude), coord(request.cf?.longitude)],
   });
   ctx.waitUntil(save().catch((e) => console.error("analytics:", e.message)));
 
