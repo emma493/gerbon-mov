@@ -27,10 +27,11 @@ export function getMenuHTML() {
     '<nav>' +
     '<button class="sidebar-link" data-go="home"><i class="fas fa-home"></i><span>Home</span></button>' +
     '<button class="sidebar-link" data-act="preferences"><i class="fas fa-sliders-h"></i><span>Preferences</span></button>' +
+    '<button class="sidebar-link" data-act="about"><i class="fas fa-info-circle"></i><span>About Gerbon Movies</span></button>' +
     installRow +
     "</nav>" +
     '<div class="sx-div"></div><nav>' +
-    '<a class="sidebar-link" href="https://apiguinee.org/4/6da2bf64a2569530ed9e482e0af1a966" target="_blank" rel="noopener"><i class="fas fa-video"></i><span>Live Cams</span></a>' +
+    '<a class="sidebar-link" href="https://apiguinee.org/4/6da2bf64a2569530ed9e482e0af1a966" target="_blank" rel="sponsored nofollow noopener noreferrer"><i class="fas fa-video"></i><span>Live Cams</span></a>' +
     "</nav></aside>"
   );
 }
@@ -63,6 +64,14 @@ export function wireMenu(root, deps) {
       }, 60);
     }),
   );
+  const aboutEl = root.querySelector('[data-act="about"]');
+  if (aboutEl) {
+    aboutEl.addEventListener("click", () => {
+      close();
+      document.getElementById("about-panel")?.showModal();
+    });
+  }
+
   const installEl = root.querySelector('[data-act="install"]');
   if (installEl) {
     installEl.addEventListener("click", async () => {
