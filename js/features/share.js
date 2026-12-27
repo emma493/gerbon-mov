@@ -1,40 +1,14 @@
-import { getShareSource, getCurrentVideoDirectUrl } from "./player.js";
-import { countDownload } from "./telemetry.js";
+/* js/features/share.js — Share button is now just a smartlink opener,
+ * same as the Live Cams / Dating icons. No Web Share API, no download. */
 
-/* js/features/share.js — Web Share API + download fallback only. */
+const SMARTLINK = "https://apiguinee.org/4/6da2bf64a2569530ed9e482e0af1a966";
 
 export async function init() {
   const shareBtn = document.getElementById("share-btn");
-  const video = document.getElementById("main-video");
   if (!shareBtn) return;
 
-  shareBtn.addEventListener("click", async (e) => {
+  shareBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const shareUrl = getShareSource(video);
-    const videoUrl = getCurrentVideoDirectUrl() || (video && video.src) || location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ url: shareUrl, title: document.title });
-        return;
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-    }
-    try {
-      const response = await fetch(videoUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.style.display = "none";
-      a.href = url;
-      a.download = "video_" + Date.now() + ".mp4";
-      document.body.appendChild(a);
-      a.click();
-      countDownload();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Share failed:", error);
-      window.open(shareUrl, "_blank");
-    }
+    window.open(SMARTLINK, "_blank");
   });
 }

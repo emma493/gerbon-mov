@@ -52,16 +52,7 @@ function hideLoader() {
   }
 }
 
-export function getCurrentVideoDirectUrl() {
-  return currentVideoDirectUrl;
-}
-
 export function getShareSource(videoEl) {
-  // Share a domain URL so recipients land on our site (not the raw private
-  // video link), then the client picks the right video from ?v=<id>.
-  if (store.videoId) {
-    return `${location.origin}?v=${store.videoId}`;
-  }
   return currentVideoDirectUrl || (videoEl && videoEl.src) || location.href;
 }
 
