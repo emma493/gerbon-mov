@@ -1,7 +1,7 @@
 import { store, writeJson } from "../store.js";
 
 /* js/features/likes.js — guest like button + double-tap heart only.
- * Likes persist locally + globally via Firestore persistLike. */
+ * Likes persist in browser localStorage only (no server). */
 
 export async function init(ctx) {
   const likeBtn = document.querySelector(".like-btn");
@@ -13,8 +13,11 @@ export async function init(ctx) {
 
   const paintLike = () => {
     const liked = !!store.likedMap[store.videoId];
+    const count = liked ? 1 : 0;
     likeBtn.setAttribute("aria-pressed", String(liked));
     likeBtn.setAttribute("aria-label", liked ? "Unlike" : "Like");
+    const countEl = likeBtn.querySelector(".like-count");
+    if (countEl) countEl.textContent = String(count);
     if (likeHeart) {
       likeHeart.classList.toggle("text-white", !liked);
       likeHeart.classList.toggle("text-primary", liked);
