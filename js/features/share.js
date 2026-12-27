@@ -1,4 +1,4 @@
-import { getShareSource } from "./player.js";
+import { getShareSource, getCurrentVideoDirectUrl } from "./player.js";
 import { countDownload } from "./telemetry.js";
 
 /* js/features/share.js — Web Share API + download fallback only. */
@@ -10,17 +10,18 @@ export async function init() {
 
   shareBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
-    const src = getShareSource(video);
+    const shareUrl = getShareSource(video);
+    const videoUrl = getCurrentVideoDirectUrl() || (video && video.src) || location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ url: src, title: document.title });
+        await navigator.share({ url: shareUrl, title: document.title });
         return;
       } catch (err) {
         if (err && err.name === "AbortError") return;
       }
     }
     try {
-      const response = await fetch(src);
+      const response = await fetch(videoUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -33,7 +34,7 @@ export async function init() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Share failed:", error);
-      window.open(src, "_blank");
+      window.open(shareUrl, "_blank");
     }
   });
 }
