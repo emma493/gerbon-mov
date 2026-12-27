@@ -90,6 +90,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         history.replaceState(null, "", u.pathname + u.search + u.hash);
       } catch (e) {}
     }
+    // Shared video deep link (?v=<id>): remember it so swipe can jump to
+    // that video once the pool loads. Stripped from the URL so the share
+    // link itself stays clean.
+    const deepVideoId = params.get("v");
+    if (deepVideoId) {
+      window.shortxxRestoreVideoId = deepVideoId;
+      try {
+        const u = new URL(location.href);
+        u.searchParams.delete("v");
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
   } catch (e) {
     report("deeplink", e);
   }
