@@ -22,9 +22,6 @@ import Sidebar from './components/Sidebar';
 
 // Lazy routes — app shell renders without waiting for page bundles.
 const VisitorsPage = lazy(() => import('./pages/VisitorsPage'));
-const CreatorsPage = lazy(() => import('./pages/CreatorsPage'));
-const VideosPage = lazy(() => import('./pages/VideosPage'));
-const UploadPage = lazy(() => import('./pages/UploadPage'));
 
 // Analytics pages
 const CountriesPage = lazy(() => import('./pages/reports/CountriesPage'));
@@ -52,9 +49,6 @@ export default function App() {
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<VisitorsPage />} />
-                <Route path="/creators" element={<CreatorsPage />} />
-                <Route path="/videos" element={<VideosPage />} />
-                <Route path="/upload" element={<UploadPage />} />
                 <Route path="/countries" element={<CountriesPage />} />
                 <Route path="/cities" element={<CitiesPage />} />
                 <Route path="/referrers" element={<ReferrersPage />} />

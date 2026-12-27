@@ -1,0 +1,1 @@
+import{j as i}from"./index-BlxA8iqo.js";import{R as t}from"./ReportPage-D_O7Z9di.js";import"./vendor-cf5_e3N4.js";import"./ui-BAs1eW-R.js";function m(){return i.jsx(t,{title:"Cities",field:"cities",kind:"podium"})}export{m as default};

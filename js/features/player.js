@@ -1,5 +1,6 @@
 import { getNextVideo, getVideoAt } from "../../vid.js";
 import { store } from "../store.js";
+import { markSeen } from "../lib/seen.js";
 import { getCachedThumb } from "../lib/thumb.js";
 import { noteComplete, noteWatch } from "./telemetry.js";
 
@@ -62,6 +63,7 @@ export function activateVideo(videoData) {
   if (!videoData) return;
   store.current = videoData;
   store.videoId = videoData.id || null;
+  markSeen(videoData.id);
   store.creator = videoData.creator || null;
   store.linkedCreator = !!(videoData.creatorLinked && store.creator);
   window.dispatchEvent(new CustomEvent("sx:video-changed"));

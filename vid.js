@@ -1,3 +1,5 @@
+import { unseenFirst } from "./js/lib/seen.js";
+
 // Default content preference: Girls only ('For You'). Hardcoded — no user
 // preference storage, girls videos always play.
 export function getContentPreference() {
@@ -129,7 +131,7 @@ function applyFeedOrder(list) {
  *  index-keyed) — only called exactly on wrap. */
 function reshuffleLivePool() {
   const base = allRawVideos.length ? applyPreference(allRawVideos) : fetchedVideos;
-  fetchedVideos = shuffleArray([...(base.length ? base : fetchedVideos)]);
+  fetchedVideos = unseenFirst(shuffleArray([...(base.length ? base : fetchedVideos)]));
 }
 
 /**
@@ -150,7 +152,7 @@ function getFeed() {
     if (!r.ok) throw new Error("feed " + r.status);
     return r.json();
   }).then((feed) => {
-    shuffleArray(feed.videos);
+    feed.videos = unseenFirst(shuffleArray(feed.videos));
     return feed;
   }).catch((e) => { feedPromise = null; throw e; });
   return feedPromise;

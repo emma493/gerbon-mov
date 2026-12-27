@@ -3,72 +3,22 @@ import { getDb } from "./db.js";
 const json = (data, status = 200, headers = {}) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
-// One bad row must never break the whole list
-const safeJson = (s, fallback) => { try { return JSON.parse(s) ?? fallback; } catch { return fallback; } };
-const video = (r) => ({ ...r, hashtags: safeJson(r.hashtags, []), is_active: !!r.is_active });
-const creator = (r) => ({ ...r, is_active: !!r.is_active });
-
-const COLS = {
-  videos: ["direct_url", "page_url", "source_webpage", "creatorId", "category", "caption", "hashtags",
-    "is_active", "views", "likes", "created_at"],
-  creators: ["username", "avatarUrl", "bio", "followers", "following", "likesTotal", "category", "is_active"],
-};
-
-// Merge-style write: only the fields that were sent are changed
-function upsert(table, id, data) {
-  const cols = COLS[table].filter((c) => data[c] !== undefined);
-  const args = cols.map((c) => Array.isArray(data[c]) ? JSON.stringify(data[c])
-    : typeof data[c] === "boolean" ? Number(data[c])
-    : data[c] !== null && typeof data[c] === "object" ? JSON.stringify(data[c]) : data[c]);
-  const names = ["id", ...cols];
-  const update = cols.length ? `DO UPDATE SET ${cols.map((c) => `${c}=excluded.${c}`).join(",")}` : "DO NOTHING";
-  return {
-    sql: `INSERT INTO ${table} (${names.join(",")}) VALUES (${names.map(() => "?").join(",")}) ON CONFLICT(id) ${update}`,
-    args: [id, ...args],
-  };
-}
-
-async function feed(env, ctx, url) {
-  const fresh = new Request(url.origin + "/api/feed");
-  const stale = new Request(url.origin + "/api/__stale/feed");
-  const hit = await caches.default.match(fresh);
-  if (hit) return hit;
-  try {
-    const [v, c] = await getDb(env).batch(
-      ["SELECT * FROM videos WHERE is_active = 1", "SELECT * FROM creators WHERE is_active = 1"], "read");
-    const body = { videos: v.rows.map(video), creators: c.rows.map(creator) };
-    const res = json(body, 200, { "Cache-Control": "public, max-age=120" });
-    ctx.waitUntil(Promise.all([
-      caches.default.put(fresh, res.clone()),
-      caches.default.put(stale, json(body, 200, { "Cache-Control": "public, max-age=86400" })),
-    ]));
-    return res;
-  } catch (e) {
-    // Database down: serve the last good copy if this location still has one
-    const old = await caches.default.match(stale);
-    if (old) { console.error("feed: serving stale copy:", e.message); return old; }
-    throw e;
-  }
+// Built from videos.json at deploy time: no database reads
+async function feed(env, url) {
+  const file = await env.ASSETS.fetch(new URL("/feed.json", url.origin));
+  if (!file.ok) return json({ error: "feed unavailable" }, 500);
+  return new Response(file.body, {
+    headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=120" },
+  });
 }
 
 export async function handleApi(request, env, ctx, url) {
   const path = url.pathname;
   if (path.startsWith("/api/admin/")) return handleAdmin(request, env, ctx, url);
-  if (path === "/api/feed" && request.method === "GET") return feed(env, ctx, url);
+  if (path === "/api/feed" && request.method === "GET") return feed(env, url);
   // Old cached pages still call these. Answer OK and save nothing.
   if (["/api/view", "/api/like", "/api/user"].includes(path)) return json({ ok: true });
   return json({ error: "not found" }, 404);
-}
-
-// Adds many videos at once: POST /api/admin/videos/bulk { items: [...] }
-async function bulkVideos(db, body) {
-  const items = Array.isArray(body?.items) ? body.items.slice(0, 2000) : [];
-  const good = items.filter((v) => v && typeof v.id === "string" && v.id && v.id !== "bulk"
-    && /^https?:\/\//.test(v.direct_url));
-  for (let i = 0; i < good.length; i += 100) {
-    await db.batch(good.slice(i, i + 100).map((v) => upsert("videos", v.id, v)), "write");
-  }
-  return json({ saved: good.length, skipped: items.length - good.length });
 }
 
 // Repeat requests within a minute are served from memory, so they read no rows
@@ -141,37 +91,6 @@ async function handleAdminInner(request, env, url) {
   const body = method === "POST" || method === "PATCH" ? await request.json() : null;
   const q = async (sql, args = []) => (await db.execute({ sql, args })).rows;
 
-  if (resource === "videos" && id === "bulk" && method === "POST") return bulkVideos(db, body);
   if (resource === "visitors" && method === "GET") return visitors(db, url);
-
-  if (COLS[resource]) {
-    if (method === "GET") {
-      const rows = await q(`SELECT * FROM ${resource}`);
-      return json(rows.map(resource === "videos" ? video : creator));
-    }
-    if (method === "POST" || method === "PATCH") {
-      const rowId = id || body.id || crypto.randomUUID();
-      await db.execute(upsert(resource, rowId, body));
-      return json({ id: rowId });
-    }
-    if (method === "DELETE") {
-      const ids = id ? [id] : (await request.json()).ids;
-      await db.batch(ids.map((i) => ({ sql: `DELETE FROM ${resource} WHERE id = ?`, args: [i] })), "write");
-      return json({ ok: true });
-    }
-  }
-
-  if (resource === "kv" && id) {
-    if (method === "GET") {
-      const rows = await q("SELECT value FROM kv WHERE key = ?", [id]);
-      return json(rows.length ? safeJson(rows[0].value, null) : null);
-    }
-    if (method === "POST") {
-      await q("INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = json_patch(value, excluded.value)",
-        [id, JSON.stringify(body)]);
-      return json({ ok: true });
-    }
-  }
-
   return json({ error: "not found" }, 404);
 }

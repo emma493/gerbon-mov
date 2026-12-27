@@ -4,10 +4,6 @@ import { LayoutDashboard, UploadCloud, Clapperboard, UserRound, Users, Radio, Ch
 export const NAV = [
   { title: 'Manage', items: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/creators', label: 'Creators', icon: Users },
-    { to: '/videos', label: 'Videos', icon: Clapperboard },
-    { to: '/upload', label: 'Upload', icon: UploadCloud },
-    { to: '/users', label: 'Users', icon: UserRound },
   ] },
   { title: 'Analytics', items: [
     { to: '/countries', label: 'Countries', icon: Globe },
