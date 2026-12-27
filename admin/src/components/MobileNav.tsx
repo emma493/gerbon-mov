@@ -5,7 +5,9 @@ import { Menu, X } from 'lucide-react';
 import { NAV } from '../nav';
 
 const ALL = NAV.flatMap((g) => g.items);
-const TABS = ['/', '/creators', '/videos', '/upload'].map((to) => ALL.find((i) => i.to === to)!);
+const TABS = ['/', '/creators', '/videos', '/upload']
+  .map((to) => ALL.find((i) => i.to === to))
+  .filter(Boolean);
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
