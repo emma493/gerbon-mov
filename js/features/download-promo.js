@@ -93,6 +93,7 @@ export async function init(ctx) {
     e.preventDefault();
     e.stopImmediatePropagation();
     if (!e.target.closest("[data-install]")) return;
+    try { localStorage.setItem("gm_install_card", String(Date.now())); } catch (err) {}
     const prompt = window.__deferredInstallPrompt;
     if (prompt) {
       window.__deferredInstallPrompt = null;

@@ -24,6 +24,7 @@ import Sidebar from './components/Sidebar';
 const VisitorsPage = lazy(() => import('./pages/VisitorsPage'));
 
 // Analytics pages
+const InstallsPage = lazy(() => import('./pages/InstallsPage'));
 const CountriesPage = lazy(() => import('./pages/reports/CountriesPage'));
 const CitiesPage = lazy(() => import('./pages/reports/CitiesPage'));
 const ReferrersPage = lazy(() => import('./pages/reports/ReferrersPage'));
@@ -49,6 +50,7 @@ export default function App() {
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<VisitorsPage />} />
+                <Route path="/installs" element={<InstallsPage />} />
                 <Route path="/countries" element={<CountriesPage />} />
                 <Route path="/cities" element={<CitiesPage />} />
                 <Route path="/referrers" element={<ReferrersPage />} />

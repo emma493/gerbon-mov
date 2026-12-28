@@ -1,4 +1,4 @@
-import { handleCountry, handleHit } from "./worker/analytics.js";
+import { handleCountry, handleHit, handleInstall } from "./worker/analytics.js";
 import { handleApi } from "./worker/api.js";
 
 export default {
@@ -11,6 +11,7 @@ export default {
           if (!env.TURSO_AUTH_TOKEN || !env.IP_SALT) return new Response(null, { status: 204 });
           return await handleHit(request, env, ctx, url);
         }
+        if (url.pathname === "/api/install") return await handleInstall(request, env, url);
         return await handleApi(request, env, ctx, url);
       } catch (e) {
         console.error("api:", request.method, url.pathname, e.stack || e.message);

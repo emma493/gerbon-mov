@@ -12,6 +12,29 @@ async function feed(env, url) {
   });
 }
 
+// Everything the admin App Installs page shows
+async function installs(db, url) {
+  const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 30, 1), 365);
+  const today = new Date().toISOString().slice(0, 10);
+  const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const by = (col) => ({
+    sql: `SELECT ${col} AS name, COUNT(*) AS n FROM installs WHERE day >= ? GROUP BY ${col} ORDER BY n DESC LIMIT 10`,
+    args: [since],
+  });
+  const cols = ["os", "device", "browser", "country", "source"];
+  const [totals, daily, visits, recent, ...groups] = await db.batch([
+    { sql: `SELECT COUNT(*) AS total, COALESCE(SUM(day >= ?), 0) AS range, COALESCE(SUM(day = ?), 0) AS today FROM installs`, args: [since, today] },
+    { sql: "SELECT day, COUNT(*) AS n FROM installs WHERE day >= ? GROUP BY day", args: [since] },
+    { sql: "SELECT COUNT(*) AS n FROM visits WHERE day >= ?", args: [since] },
+    "SELECT at, method, source, country, city, os, browser FROM installs ORDER BY at DESC LIMIT 20",
+    ...cols.map(by),
+  ], "read");
+  return json({
+    ...totals.rows[0], daily: daily.rows, visits: visits.rows[0].n, recent: recent.rows,
+    ...Object.fromEntries(cols.map((c, i) => [c, groups[i].rows])),
+  });
+}
+
 export async function handleApi(request, env, ctx, url) {
   const path = url.pathname;
   if (path.startsWith("/api/admin/")) return handleAdmin(request, env, ctx, url);
@@ -92,5 +115,6 @@ async function handleAdminInner(request, env, url) {
   const q = async (sql, args = []) => (await db.execute({ sql, args })).rows;
 
   if (resource === "visitors" && method === "GET") return visitors(db, url);
+  if (resource === "installs" && method === "GET") return installs(db, url);
   return json({ error: "not found" }, 404);
 }

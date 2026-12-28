@@ -93,6 +93,29 @@ export function handleCountry(request) {
 // City-level position, rounded to about 11 km
 const coord = (v) => (v && Number.isFinite(Number(v)) ? Math.round(Number(v) * 10) / 10 : null);
 
+/* ---------- POST /api/install ---------- */
+export async function handleInstall(request, env, url) {
+  const done = (status = 204) => new Response(null, { status });
+  const origin = request.headers.get("Origin");
+  const ua = request.headers.get("User-Agent") || "";
+  if (env.ANALYTICS === "off" || request.method !== "POST" || origin !== url.origin || !ua || BOT.test(ua)) return done(403);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (env.LIMITER && !(await env.LIMITER.limit({ key: "install:" + ip })).success) return done(429);
+  const b = await request.json().catch(() => null);
+  if (!b || !/^[a-z0-9]{16,40}$/.test(b.id || "")) return done(400);
+
+  const agent = parseUA(ua, Math.min(Math.max(Number(b.tp) || 0, 0), 20));
+  const at = new Date();
+  await getDb(env).execute({
+    // The same browser is only ever counted once
+    sql: `INSERT OR IGNORE INTO installs (id, day, at, method, source, country, city, device, browser, os)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [b.id, dayOf(at), at.toISOString(), key(b.method), key(b.source), countryOf(request),
+      String(request.cf?.city || "").slice(0, 40), agent.device, agent.browser, agent.os],
+  });
+  return done();
+}
+
 /* ---------- POST /api/hit ---------- */
 const noContent = (headers) => new Response(null, { status: 204, headers });
 const hostOf = (ref) => {

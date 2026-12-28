@@ -1,1 +1,0 @@
-import{j as t}from"./index-BlxA8iqo.js";import{R as e}from"./ReportPage-D_O7Z9di.js";import{B as o}from"./Brand-BiPvUKpM.js";import"./vendor-cf5_e3N4.js";import"./ui-BAs1eW-R.js";function n(){return t.jsx(e,{cell:r=>t.jsx(o,{name:r}),title:"Operating Systems",field:"os",kind:"half"})}export{n as default};

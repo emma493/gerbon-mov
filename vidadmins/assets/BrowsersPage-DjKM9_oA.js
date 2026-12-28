@@ -1,1 +1,0 @@
-import{j as r}from"./index-BlxA8iqo.js";import{R as o}from"./ReportPage-D_O7Z9di.js";import{B as t}from"./Brand-BiPvUKpM.js";import"./vendor-cf5_e3N4.js";import"./ui-BAs1eW-R.js";function n(){return r.jsx(o,{cell:e=>r.jsx(t,{name:e}),title:"Browsers",field:"browsers",kind:"tree"})}export{n as default};
