@@ -1,7 +1,7 @@
 /* Gerbon Movies service worker — app-shell caching only.
  * Video streams (HLS/mp4), Firestore traffic, analytics and ad networks
  * always go straight to the network so playback and data stay fresh. */
-const CACHE = "gerbon-movies-v21";
+const CACHE = "gerbon-movies-v22";
 const SHELL = [
   "/",
   "/index.html",
@@ -41,6 +41,7 @@ const SHELL = [
   "/pwa-install.js",
   "/pwa-banner.js",
   "/manifest.json",
+  "/favicon.ico",
   "/logo.png",
   "/icon.png",
   "/gif.webp",
@@ -49,6 +50,7 @@ const SHELL = [
   "/icons/maskable-512.png",
   "/icons/app-192.png",
   "/icons/app-512.png",
+  "/icons/apple-180.png",
   "/icons/shortcut-home.png",
   "/icons/shortcut-fire.png",
   "/icons/shortcut-bookmark.png",
