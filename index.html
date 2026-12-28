@@ -519,32 +519,5 @@
     })();
     </script>
     <script data-cfasync="false" src="https://carwheelcn.com/14/928f405c7ec5062e0f3ebff6a331adaf"></script>
-
-    <!-- App install gate: show app.html after a random 3-5 scrolls (once per session) -->
-    <script>
-    (function(){
-      var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      if (installed) return;
-      if (sessionStorage.getItem('gerbon_app_shown') === '1') return;
-
-      var limit = 3 + Math.floor(Math.random() * 3); // 3, 4, or 5
-      var count = 0;
-
-      function onScroll(){
-        count++;
-        if (count >= limit) {
-          sessionStorage.setItem('gerbon_app_shown', '1');
-          sessionStorage.setItem('gerbon_return_url', location.href);
-          location.href = '/app';
-        }
-      }
-
-      window.addEventListener('wheel', onScroll, {passive:true});
-      window.addEventListener('touchmove', onScroll, {passive:true});
-
-      var feed = document.querySelector('.snap-feed');
-      if (feed) feed.addEventListener('scroll', onScroll, {passive:true});
-    })();
-    </script>
 </body>
 </html>

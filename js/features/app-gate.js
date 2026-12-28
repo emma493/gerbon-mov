@@ -8,6 +8,9 @@ const APP_URL = '/app';
 const LIMIT_MIN = 3;
 const LIMIT_MAX = 5;
 const MAX_PER_DAY = 5;
+// Minimum ms between counted scrolls so touchmove/wheel rapid-fire
+// during one physical gesture counts as a single scroll.
+const SCROLL_DEBOUNCE_MS = 200;
 
 function todayKey() {
   return new Date().toDateString();
@@ -50,8 +53,14 @@ export function init(ctx) {
   // Random threshold: 3, 4, or 5 scrolls.
   const limit = LIMIT_MIN + Math.floor(Math.random() * (LIMIT_MAX - LIMIT_MIN + 1));
   let count = 0;
+  let lastCountTime = 0;
 
   function onScroll() {
+    const now = Date.now();
+    // Ignore rapid-fire events from the same scroll gesture.
+    if (now - lastCountTime < SCROLL_DEBOUNCE_MS) return;
+    lastCountTime = now;
+
     count++;
     if (count >= limit) {
       state.count += 1;
