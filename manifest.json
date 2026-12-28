@@ -3,24 +3,9 @@
   "name": "Gerbon Movies - Hot Short Videos & Clips",
   "description": "Watch trending short videos and stream live feeds on Gerbon Movies.",
   "icons": [
-    {
-      "src": "icons/icon-192.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icons/maskable-512.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "maskable"
-    }
+    { "src": "/icons/app-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icons/app-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icons/app-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
   ],
   "start_url": "/index.html?utm_source=pwa_app",
   "scope": "/",

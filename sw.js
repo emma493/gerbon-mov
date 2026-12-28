@@ -1,7 +1,7 @@
 /* Gerbon Movies service worker — app-shell caching only.
  * Video streams (HLS/mp4), Firestore traffic, analytics and ad networks
  * always go straight to the network so playback and data stay fresh. */
-const CACHE = "gerbon-movies-v20";
+const CACHE = "gerbon-movies-v21";
 const SHELL = [
   "/",
   "/index.html",
@@ -47,6 +47,8 @@ const SHELL = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/maskable-512.png",
+  "/icons/app-192.png",
+  "/icons/app-512.png",
   "/icons/shortcut-home.png",
   "/icons/shortcut-fire.png",
   "/icons/shortcut-bookmark.png",
@@ -107,7 +109,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && (url.pathname === "/" || url.pathname === "/index.html")) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put("/index.html", copy)).catch(() => {});
           }
