@@ -65,9 +65,8 @@ if (btn) {
     try { localStorage.setItem("gm_install_card", String(Date.now())); } catch (err) {}
     const d = window.deferred;
     if (!d) {
-      // No install prompt available: manual fallback like /app/
-      const note = document.querySelector("#dl-card small");
-      if (note) note.textContent = "Use your browser menu: Add to Home Screen";
+      // No install prompt available: go back to the feed
+      goBack();
       return;
     }
     window.deferred = null;
