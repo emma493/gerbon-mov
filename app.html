@@ -20,6 +20,12 @@
 #dl-card small{color:#a5a6ad;font-size:12px}
 @keyframes dl-pulse{0%{box-shadow:0 0 0 0 #ff1f4499}70%{box-shadow:0 0 0 16px #ff1f4400}100%{box-shadow:0 0 0 0 #ff1f4400}}
 @media(prefers-reduced-motion:reduce){#dl-card a{animation:none}}
+@media (min-width: 900px) and (pointer: fine) {
+  #dl-card{width: min(100%, calc(100dvh * 9 / 16)); margin: 0 auto; justify-content: center}
+  #dl-card .art{flex: 0 1 auto}
+  #dl-card .art img{width: 100%; height: auto; max-width: 100%}
+  #dl-card a{width: min(85%, 320px)}
+}
 </style>
 <div class="art"><picture><source media="(min-width: 900px) and (pointer: fine)" srcset="download-app-pc.png"><img src="download-app.png" alt="Gerbon Movies app" onerror="this.remove()"></picture></div>
 <a href="/app/" data-install>
