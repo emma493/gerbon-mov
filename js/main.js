@@ -38,6 +38,7 @@ const FEATURES = [
   "chrome",
   "nav",
   "progress",
+  "download-promo",
 ];
 
 // Slow networks must not serialize-block the UI: cap each feature.
