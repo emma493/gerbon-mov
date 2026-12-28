@@ -26,5 +26,59 @@ Download our App</a>
 <p>Enjoy Endless Scroll anytime, anywhere</p>
 <small>Swipe up to skip</small>
 </div>
+<script>
+window.deferred = null;
+addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.deferred = e;
+  dispatchEvent(new Event('can-install'));
+});
+
+function goBack() { location.href = "/"; }
+function openApp(msg) {
+  const btn = document.querySelector("[data-install]");
+  btn.textContent = "Open Gerbon Movies";
+  btn.onclick = function () { location.href = "/"; };
+  const note = document.querySelector("#dl-card small");
+  if (note) note.textContent = msg;
+}
+
+// Skip back to the feed on swipe, wheel or arrow keys
+let startY = null;
+document.addEventListener("touchstart", (e) => { startY = e.changedTouches[0].clientY; }, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (startY !== null && Math.abs(e.changedTouches[0].clientY - startY) > 50) goBack();
+  startY = null;
+}, { passive: true });
+document.addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) > 30) goBack();
+}, { passive: false });
+document.addEventListener("keydown", (e) => {
+  if (["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) goBack();
+}, true);
+
+// Install button — same flow as /app/
+const btn = document.querySelector("[data-install]");
+if (btn) {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    try { localStorage.setItem("gm_install_card", String(Date.now())); } catch (err) {}
+    const d = window.deferred;
+    if (!d) {
+      // No install prompt available: manual fallback like /app/
+      const note = document.querySelector("#dl-card small");
+      if (note) note.textContent = "Use your browser menu: Add to Home Screen";
+      return;
+    }
+    window.deferred = null;
+    d.prompt();
+    d.userChoice.then(function (c) {
+      if (c.outcome === "accepted") openApp("Installing…");
+    });
+  }, true);
+}
+
+addEventListener('appinstalled', function () { openApp("Installed. Open it from your home screen."); });
+</script>
 </body>
 </html>
