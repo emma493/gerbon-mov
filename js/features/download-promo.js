@@ -28,7 +28,7 @@ function onVideo() {
   save();
   if (state.left <= 0) {
     try { localStorage.setItem("gm_install_card", String(Date.now())); } catch (err) {}
-    location.href = "/download-app";
+    location.href = "/app";
   }
 }
 

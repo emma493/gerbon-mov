@@ -18,9 +18,9 @@ export default {
         return Response.json({ error: "server error" }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
     }
-    // Serve the download-app page at a clean URL without the .html extension
-    if (url.pathname === "/download-app") {
-      return env.ASSETS.fetch(new Request(new URL("/download-app.html", url.origin).toString(), request));
+    // Serve the install page at a clean URL without the .html extension
+    if (url.pathname === "/app") {
+      return env.ASSETS.fetch(new Request(new URL("/app.html", url.origin).toString(), request));
     }
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 404) return res;
