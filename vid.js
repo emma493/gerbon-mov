@@ -153,6 +153,11 @@ function getFeed() {
     return r.json();
   }).then((feed) => {
     feed.videos = unseenFirst(shuffleArray(feed.videos));
+    // Resume video (set before opening /app) must be in the first page.
+    try {
+      const i = feed.videos.findIndex((v) => v.id === sessionStorage.getItem("shortxx_pick"));
+      if (i > 0) feed.videos.unshift(...feed.videos.splice(i, 1));
+    } catch (e) {}
     return feed;
   }).catch((e) => { feedPromise = null; throw e; });
   return feedPromise;
@@ -334,7 +339,7 @@ export async function loadVideosFromFirestore() {
       const pick = sessionStorage.getItem("shortxx_pick");
       if (pick) {
         const pi = fetchedVideos.findIndex((v) => v.id === pick);
-        if (pi >= 0) currentVideoIndex = pi;
+        if (pi > 0) fetchedVideos.unshift(...fetchedVideos.splice(pi, 1));
         sessionStorage.removeItem("shortxx_pick");
       }
     } catch (e) { /* storage blocked: ignore */ }

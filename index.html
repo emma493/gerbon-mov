@@ -131,6 +131,13 @@
       }
     </style>
     <script data-cfasync="false" src="https://sufae.com/1/b86a22ab3deb956baee44a74d976fdae"></script>
+<style>
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: gm-out .35s ease both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: gm-in .35s ease both; mix-blend-mode: normal; }
+@keyframes gm-out { to { transform: translateY(-100%); } }
+@keyframes gm-in { from { transform: translateY(100%); } }
+</style>
 </head>
 
 <body class="bg-black text-white antialiased" data-page="index">

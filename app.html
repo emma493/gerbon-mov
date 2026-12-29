@@ -7,6 +7,13 @@
 <title>Download Gerbon Movies</title>
 <link rel="manifest" href="/manifest.json">
 <style>body{margin:0;background:#0F1014}</style>
+<style>
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: gm-out .35s ease both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: gm-in .35s ease both; mix-blend-mode: normal; }
+@keyframes gm-out { to { transform: translateY(-100%); } }
+@keyframes gm-in { from { transform: translateY(100%); } }
+</style>
 </head>
 <body>
 <div id="dl-card">
@@ -82,14 +89,17 @@ function copyLink() {
 
 // Skip back to the feed on swipe, wheel or arrow keys
 let startY = null;
+let quietUntil = 800;
 document.addEventListener("touchstart", (e) => { startY = e.changedTouches[0].clientY; }, { passive: true });
 document.addEventListener("touchend", (e) => {
   if (startY !== null && Math.abs(e.changedTouches[0].clientY - startY) > 50) goBack();
   startY = null;
 }, { passive: true });
 document.addEventListener("wheel", (e) => {
+  const now = performance.now();
+  if (now < quietUntil) { quietUntil = Math.max(quietUntil, now + 200); return; }
   if (Math.abs(e.deltaY) > 30) goBack();
-}, { passive: false });
+}, { passive: true });
 document.addEventListener("keydown", (e) => {
   if (["ArrowDown", "ArrowUp", "Escape"].includes(e.key)) goBack();
 }, true);
