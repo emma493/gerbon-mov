@@ -10,13 +10,14 @@ import { Donut, Tree, Panel, RankTable, Skeleton, StatCard, type Row } from './u
 type Kind = 'donut' | 'half' | 'tree' | 'podium' | 'tiles';
 type Props = { title: string; field: string; kind: Kind; label?: (n: string) => string; cell?: (n: string, host?: string) => ReactNode; group?: (n: string) => string };
 
-const nice = (n: string) => (n || 'unknown').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const NAMES: Record<string, string> = { ios: 'iOS', macos: 'macOS', chromeos: 'ChromeOS' };
+const nice = (n: string) => NAMES[n] || (n || 'unknown').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const ICONS: Record<string, typeof Monitor> = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
 
 export default function ReportPage({ title, field, kind, label = nice, cell, group }: Props) {
   const { label: period, query } = useRange();
   const [active, setActive] = useState('');
-  const { data, error } = useData<any>(`visitors?${query}`);
+  const { data, error } = useData<any>(`visitors?${query}&field=${field}`);
 
   const total: number = data?.daily.reduce((s: number, d: any) => s + d.visitors, 0) ?? 0;
   let rows: Row[] = [...(data?.[field] || [])].sort((a: Row, b: Row) => b.n - a.n);
@@ -46,7 +47,7 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
         <>
           <p className="rounded-[10px] bg-[#FF2B55]/10 p-3 text-[13px] text-white">{label(rows[0].name)} leads with {pct(rows[0].n)}% of your visitors.</p>
           <div className="grid gap-4 md:grid-cols-3">
-            <StatCard label="Visitors" value={total} />
+            <StatCard label={`Visitors · ${period}`} value={total} />
             <StatCard label={rows.length === 20 ? 'Listed (top 20)' : 'Listed'} value={rows.length} />
             <StatCard label="Leader's visitors" value={rows[0].n} />
           </div>
@@ -85,7 +86,7 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
                       <div key={k} className="rounded-[10px] border border-[#2A2A30] py-6">
                         <Icon className="mx-auto text-[#FF2B55]" size={32} />
                         <p className="mt-2 text-[24px] font-extrabold">{pct(n)}%</p>
-                        <p className="text-[12px] text-[#8B8B94]">{nice(k)} · {n.toLocaleString()}</p>
+                        <p className="text-[12px] text-[#8B8B94]">{nice(k)} · {short(n)}</p>
                       </div>
                     );
                   })}

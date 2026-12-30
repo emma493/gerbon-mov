@@ -70,7 +70,7 @@ export function Donut({ rows, active, setActive, label, half }: ChartProps & { h
     <ResponsiveContainer width="100%" height={half ? 160 : 240}>
       <PieChart>
         <Pie data={rows.map((r) => ({ ...r, name: label(r.name), id: r.name }))} dataKey="n" nameKey="name"
-          innerRadius={half ? 85 : 130} outerRadius={half ? 130 : 100} stroke="none"
+          innerRadius={half ? 85 : 60} outerRadius={half ? 130 : 100} stroke="none"
           startAngle={half ? 180 : 90} endAngle={half ? 0 : -270} cy={half ? '90%' : '50%'}>
           {rows.map((r, i) => (
             <Cell key={r.name} fill={COLORS[i % COLORS.length]} fillOpacity={!active || active === r.name ? 1 : 0.3}

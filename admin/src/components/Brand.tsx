@@ -22,7 +22,7 @@ function Favicon({ host, letter }: { host?: string; letter: string }) {
   }
   return (
     <img src={`https://icons.duckduckgo.com/ip3/${host}.ico`} alt="" width={14} height={14} loading="lazy"
-      referrerPolicy="no-referrer" onError={() => setFailed(host)} className="w-[14px] h-[14px] shrink-0 rounded-[3px]" />
+      referrerPolicy="no-referrer" onError={() => setFailed(host)} onLoad={(e) => e.currentTarget.naturalWidth < 8 && setFailed(host)} className="w-[14px] h-[14px] shrink-0 rounded-[3px]" />
   );
 }
 

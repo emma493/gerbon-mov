@@ -47,8 +47,9 @@ export default function VisitorsPage() {
       {error && <p className="text-[#FF2B55] text-[13px]">Could not load: {error}</p>}
       {!data ? (!error && <Skeleton />) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
-            <StatCard label="Total visitors" value={total} prev={prev?.visitors ?? 0} />
+          <div className="grid gap-4 md:grid-cols-4">
+            <StatCard label="All time" value={data.allTime} />
+            <StatCard label={label} value={total} prev={prev?.visitors ?? 0} />
             <StatCard label="New" value={total - back} prev={prev ? prev.visitors - prev.back : 0} />
             <StatCard label="Returning" value={back} prev={prev?.back ?? 0} />
           </div>
