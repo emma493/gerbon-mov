@@ -8,5 +8,5 @@ const group = (s: string) =>
   : 'other';
 
 export default function ReferrersPage() {
-  return <ReportPage cell={(n) => <Brand name={n} />} title="Referrers" field="sources" kind="donut" group={group} />;
+  return <ReportPage cell={(n, host) => <Brand name={n} host={host} />} title="Referrers" field="sources" kind="donut" group={group} />;
 }

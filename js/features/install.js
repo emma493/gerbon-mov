@@ -29,7 +29,7 @@ export async function init(ctx) {
         const outcome = await helper.promptInstall();
         if (outcome === "accepted") {
           try { localStorage.setItem("shortxx_pwa_installed", "1"); } catch (err) {}
-          toast("Gerbon Movies installed");
+          toast("Shortxx installed");
           hide();
         }
       } else if (/iphone|ipad|ipod/i.test(navigator.userAgent || "")) {

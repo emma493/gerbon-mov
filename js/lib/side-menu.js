@@ -21,13 +21,13 @@ export function getMenuHTML() {
   return (
     '<div class="sx-sidebar-backdrop" data-close></div>' +
     '<aside class="sx-sidebar" aria-label="Site navigation">' +
-    '<div class="sx-sidebar-header"><div class="sx-sidebar-title">Gerbon Movies</div>' +
+    '<div class="sx-sidebar-header"><div class="sx-sidebar-title">Shortxx</div>' +
     '<div class="sx-sidebar-actions">' +
     '<button class="sx-close-btn" data-close aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div></div>' +
     '<nav>' +
     '<button class="sidebar-link" data-go="home"><i class="fas fa-home"></i><span>Home</span></button>' +
     '<button class="sidebar-link" data-act="preferences"><i class="fas fa-sliders-h"></i><span>Preferences</span></button>' +
-    '<button class="sidebar-link" data-act="about"><i class="fas fa-info-circle"></i><span>About Gerbon Movies</span></button>' +
+    '<button class="sidebar-link" data-act="about"><i class="fas fa-info-circle"></i><span>About Shortxx</span></button>' +
     installRow +
     "</nav>" +
     '<div class="sx-div"></div><nav>' +
@@ -82,7 +82,7 @@ export function wireMenu(root, deps) {
           const outcome = await helper.promptInstall();
           if (outcome === "accepted") {
             try { localStorage.setItem("shortxx_pwa_installed", "1"); } catch (e) {}
-            toast("Gerbon Movies installed");
+            toast("Shortxx installed");
           }
         } else if (/iphone|ipad|ipod/i.test(navigator.userAgent || "")) {
           toast("iPhone: tap Share, then Add to Home Screen");

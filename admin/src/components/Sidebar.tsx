@@ -12,7 +12,7 @@ export default function Sidebar() {
       className="w-[248px] shrink-0 min-h-screen flex flex-col px-4 py-5 max-lg:hidden"
       style={{ background: '#16171D', borderRight: '1px solid rgba(255,255,255,0.08)' }}
     >
-      <div className="px-2 mb-6 text-white text-[19px] font-black tracking-tight">Gerbon Movies</div>
+      <div className="px-2 mb-6 text-white text-[19px] font-black tracking-tight">Shortxx</div>
       <nav className="flex flex-col gap-1">
         {NAV.map((group) => (
           <div key={group.title} className="flex flex-col gap-1">

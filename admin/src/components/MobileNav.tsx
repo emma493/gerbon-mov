@@ -12,7 +12,7 @@ const TABS = ['/', '/creators', '/videos', '/upload']
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const title = ALL.find((i) => i.to === pathname)?.label || 'Gerbon Movies';
+  const title = ALL.find((i) => i.to === pathname)?.label || 'Shortxx';
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function MobileNav() {
         <div className="m-shade" onClick={() => setOpen(false)}>
           <nav className="m-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <span className="text-white font-black">Gerbon Movies</span>
+              <span className="text-white font-black">Shortxx</span>
               <button aria-label="Close menu" className="m-icon" onClick={() => setOpen(false)}><X size={22} /></button>
             </div>
             {NAV.map((g) => (

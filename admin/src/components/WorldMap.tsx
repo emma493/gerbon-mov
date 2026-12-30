@@ -1,3 +1,4 @@
+import { short } from '../lib/format';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import iso from 'i18n-iso-countries';
@@ -19,7 +20,7 @@ export function WorldMap({ rows, cities, label }: { rows: Point[]; cities?: bool
         return (
           <path key={i} d={path(s) || ''} stroke="#18181B" strokeWidth={0.5}
             fill={row ? '#FF2B55' : '#2A2A30'} fillOpacity={row ? 0.25 + 0.75 * Math.sqrt(row.n / max) : 1}>
-            {row && <title>{`${label(row.name)}: ${row.n.toLocaleString()}`}</title>}
+            {row && <title>{`${label(row.name)}: ${short(row.n)}`}</title>}
           </path>
         );
       })}
@@ -27,7 +28,7 @@ export function WorldMap({ rows, cities, label }: { rows: Point[]; cities?: bool
         const [x, y] = projection([r.lon!, r.lat!])!;
         return (
           <circle key={r.name} cx={x} cy={y} r={3 + 14 * Math.sqrt(r.n / max)} fill="#FF2B55" fillOpacity={0.6}>
-            <title>{`${r.name}: ${r.n.toLocaleString()}`}</title>
+            <title>{`${r.name}: ${short(r.n)}`}</title>
           </circle>
         );
       })}

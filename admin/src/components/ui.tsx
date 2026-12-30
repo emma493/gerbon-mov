@@ -1,21 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { exact, short } from '../lib/format';
 import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, Treemap } from 'recharts';
 
 export type Row = { name: string; n: number };
 export const COLORS = ['#FF2B55', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4', '#52525B'];
-const tip = { contentStyle: { background: '#18181B', border: '1px solid #2A2A30', borderRadius: 8 }, itemStyle: { color: '#E4E4E7' }, labelStyle: { color: '#8B8B94' } };
-export const RANGES: [number, string][] = [[1, 'Today'], [7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']];
-export const rangeName = (d: number) => RANGES.find((r) => r[0] === d)![1];
-
-export function Range({ days, set }: { days: number; set: (d: number) => void }) {
-  return (
-    <select aria-label="Time range" value={days} onChange={(e) => set(Number(e.target.value))}
-      className="bg-[#18181B] border border-[#2A2A30] rounded-[8px] px-3 py-2 text-[13px] text-white">
-      {RANGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-    </select>
-  );
-}
-
+const tip = { formatter: (v: unknown) => short(Number(v)), contentStyle: { background: '#18181B', border: '1px solid #2A2A30', borderRadius: 8 }, itemStyle: { color: '#E4E4E7' }, labelStyle: { color: '#8B8B94' } };
 export const Panel = ({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) => (
   <section className="min-w-0 rounded-[12px] border border-[#2A2A30] bg-[#18181B] p-4">
     <h2 className="text-white text-[14px] font-bold">{title}</h2>
@@ -48,7 +37,7 @@ export function StatCard({ label, value, prev }: { label: string; value: number;
   const change = prev ? Math.round(((value - prev) / prev) * 100) : null;
   return (
     <Panel title={label}>
-      <div className="text-white text-[28px] font-extrabold">{shown.toLocaleString()}</div>
+      <div className="text-white text-[28px] font-extrabold" title={exact(value)}>{short(shown)}</div>
       {prev !== undefined && (
         <p className={`text-[12px] ${change === null ? 'text-[#8B8B94]' : change >= 0 ? 'text-[#10B981]' : 'text-[#FF2B55]'}`}>
           {change === null ? 'No earlier data' : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs previous period`}
@@ -62,10 +51,10 @@ export function AreaPanel({ title, sub, data, field, color }: { title: string; s
   return (
     <Panel title={title} sub={sub}>
       <ResponsiveContainer width="100%" height={220}>
-        <AreaChart data={data} margin={{ left: -20, right: 8, top: 8 }}>
+        <AreaChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
           <CartesianGrid stroke="#2E2E35" strokeDasharray="4 4" vertical={false} />
           <XAxis dataKey="day" tickFormatter={(d) => (d.length === 10 ? d.slice(5) : d)} stroke="#8B8B94" fontSize={11} minTickGap={24} />
-          <YAxis allowDecimals={false} stroke="#8B8B94" fontSize={11} />
+          <YAxis allowDecimals={false} width={58} tickFormatter={short} stroke="#8B8B94" fontSize={11} />
           <Tooltip {...tip} />
           <Area type="monotone" dataKey={field} name={title} stroke={color} strokeWidth={2} fill={color} fillOpacity={0.18} dot={data.length < 8} />
         </AreaChart>
@@ -132,7 +121,7 @@ export function RankTable({ rows, total, label, cell, active, setActive, file }:
           return (
             <li key={r.name} onMouseEnter={() => setActive(r.name)} onMouseLeave={() => setActive('')}
               className={`rounded-[8px] p-2 text-[13px] text-[#E4E4E7] ${active === r.name ? 'bg-white/5' : ''}`}>
-              <div className="flex justify-between gap-3"><span className="truncate">{cell(r.name)}</span><span className="shrink-0">{r.n.toLocaleString()} · {share}%</span></div>
+              <div className="flex justify-between gap-3"><span className="truncate">{cell(r.name)}</span><span className="shrink-0" title={exact(r.n)}>{short(r.n)} · {share}%</span></div>
               <div className="h-[5px] mt-1 rounded bg-white/10"><div className="h-full rounded bg-[#FF2B55]" style={{ width: `${share}%` }} /></div>
             </li>
           );

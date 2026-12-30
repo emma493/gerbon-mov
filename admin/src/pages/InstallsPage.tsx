@@ -1,39 +1,42 @@
-import { useState } from 'react';
 import { useData } from '../components/report';
 import { Country } from '../components/Flag';
-import { AreaPanel, Panel, Range, Skeleton, StatCard, rangeName } from '../components/ui';
+import { AreaPanel, Panel, Skeleton, StatCard } from '../components/ui';
+
+import DateRangePicker from '../components/DateRangePicker';
+import { addDays, useRange } from '../lib/dateRange';
+import { exact, short } from '../lib/format';
 
 const nice = (s: string) => (s || 'unknown').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-const dayAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const GROUPS = [['os', 'Operating system'], ['device', 'Device'], ['browser', 'Browser'], ['country', 'Country'], ['source', 'Installed from']];
 
 export default function InstallsPage() {
-  const [days, setDays] = useState(30);
-  const { data, error } = useData<any>(`installs?days=${days}`);
-  const series = Array.from({ length: days }, (_, i) => dayAgo(days - 1 - i))
+  const { from, to, label, query } = useRange();
+  const { data, error } = useData<any>(`installs?${query}`);
+  const length = (Date.parse(to) - Date.parse(from)) / 864e5 + 1;
+  const series = Array.from({ length }, (_, i) => addDays(from, i))
     .map((day) => ({ day, n: data?.daily.find((d: any) => d.day === day)?.n || 0 }));
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-white text-[22px] font-extrabold">App Installs</h1>
-        <Range days={days} set={setDays} />
+        <DateRangePicker />
       </div>
       {error && <p className="text-[#FF2B55] text-[13px]">Could not load: {error}</p>}
       {!data ? (!error && <Skeleton />) : (
         <>
           <div className="grid gap-4 md:grid-cols-4">
             <StatCard label="All time" value={data.total} />
-            <StatCard label={rangeName(days)} value={data.range} />
+            <StatCard label={label} value={data.range} />
             <StatCard label="Today" value={data.today} />
             <Panel title="Per 100 daily visitors">
               <div className="text-white text-[28px] font-extrabold">{data.visits ? ((data.range / data.visits) * 100).toFixed(1) : '0'}</div>
             </Panel>
           </div>
-          <AreaPanel title="Installs over time" sub={rangeName(days)} data={series} field="n" color="#FF2B55" />
+          <AreaPanel title="Installs over time" sub={label} data={series} field="n" color="#FF2B55" />
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {GROUPS.map(([field, title]) => (
-              <Panel key={field} title={title} sub={rangeName(days)}>
+              <Panel key={field} title={title} sub={label}>
                 {!data[field].length && <p className="text-[#8B8B94] text-[13px]">No installs yet.</p>}
                 {data[field].map((r: { name: string; n: number }) => {
                   const share = data.range ? Math.round((r.n / data.range) * 100) : 0;
@@ -41,7 +44,7 @@ export default function InstallsPage() {
                     <div key={r.name} className="py-1.5 text-[13px] text-[#E4E4E7]">
                       <div className="flex justify-between gap-2">
                         {field === 'country' ? <Country code={r.name} /> : <span>{nice(r.name)}</span>}
-                        <span>{r.n} · {share}%</span>
+                        <span title={exact(r.n)}>{short(r.n)} · {share}%</span>
                       </div>
                       <div className="h-[5px] mt-1 rounded bg-white/10"><div className="h-full rounded bg-[#FF2B55]" style={{ width: `${share}%` }} /></div>
                     </div>

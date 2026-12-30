@@ -1,4 +1,4 @@
-// Gerbon Movies visit beacon. First-party only: it talks to /api/hit on this site and loads nothing else.
+// Shortxx visit beacon. First-party only: it talks to /api/hit on this site and loads nothing else.
 // It sends once per page load: where you came from. No IP address,
 // no name, no email. Honors Do Not Track / Global Privacy Control.
 // To exclude your own visits on a device, run once in that browser's console:

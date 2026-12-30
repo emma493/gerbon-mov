@@ -13,19 +13,30 @@ async function feed(env, url) {
 }
 
 // Everything the admin App Installs page shows
-async function installs(db, url) {
-  const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 30, 1), 365);
+// ?from=YYYY-MM-DD&to=YYYY-MM-DD, both included. Anything invalid falls back to today.
+function dates(url) {
   const today = new Date().toISOString().slice(0, 10);
-  const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const read = (key) => {
+    const v = url.searchParams.get(key) || "";
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : today;
+  };
+  const [since, until] = [read("from"), read("to")].sort();
+  const length = (Date.parse(until) - Date.parse(since)) / 864e5 + 1;
+  return { since, until, today, length };
+}
+
+// Everything the admin App Installs page shows
+async function installs(db, url) {
+  const { since, until, today } = dates(url);
   const by = (col) => ({
-    sql: `SELECT ${col} AS name, COUNT(*) AS n FROM installs WHERE day >= ? GROUP BY ${col} ORDER BY n DESC LIMIT 10`,
-    args: [since],
+    sql: `SELECT ${col} AS name, COUNT(*) AS n FROM installs WHERE day >= ? AND day <= ? GROUP BY ${col} ORDER BY n DESC LIMIT 10`,
+    args: [since, until],
   });
   const cols = ["os", "device", "browser", "country", "source"];
   const [totals, daily, visits, recent, ...groups] = await db.batch([
-    { sql: `SELECT COUNT(*) AS total, COALESCE(SUM(day >= ?), 0) AS range, COALESCE(SUM(day = ?), 0) AS today FROM installs`, args: [since, today] },
-    { sql: "SELECT day, COUNT(*) AS n FROM installs WHERE day >= ? GROUP BY day", args: [since] },
-    { sql: "SELECT COUNT(*) AS n FROM visits WHERE day >= ?", args: [since] },
+    { sql: `SELECT COUNT(*) AS total, COALESCE(SUM(day >= ? AND day <= ?), 0) AS range, COALESCE(SUM(day = ?), 0) AS today FROM installs`, args: [since, until, today] },
+    { sql: "SELECT day, COUNT(*) AS n FROM installs WHERE day >= ? AND day <= ? GROUP BY day", args: [since, until] },
+    { sql: "SELECT COUNT(*) AS n FROM visits WHERE day >= ? AND day <= ?", args: [since, until] },
     "SELECT at, method, source, country, city, os, browser FROM installs ORDER BY at DESC LIMIT 20",
     ...cols.map(by),
   ], "read");
@@ -51,8 +62,7 @@ const seen = new Map();
 async function visitors(db, url) {
   const hit = seen.get(url.search);
   if (hit && Date.now() - hit.at < 60_000) return json(hit.body);
-  const days = Math.max(1, Math.min(Number(url.searchParams.get("days")) || 30, 365));
-  const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const { since, until, length } = dates(url);
   const colMap = {
     countries: "country",
     cities: "city",
@@ -65,31 +75,32 @@ async function visitors(db, url) {
   const names = Object.keys(colMap);
   const top = (col) => {
     const colName = colMap[col];
-    const extra = col === "cities" ? ", AVG(lat) AS lat, AVG(lon) AS lon" : "";
+    const extra = col === "cities" ? ", AVG(lat) AS lat, AVG(lon) AS lon"
+      : col === "sources" ? ", MAX(referrer) AS host" : "";
     const limit = col === "countries" ? 250 : 20;
     return {
-      sql: `SELECT ${colName} AS name, COUNT(*) AS n${extra} FROM visits WHERE day >= ? GROUP BY ${colName} ORDER BY n DESC LIMIT ${limit}`,
-      args: [since],
+      sql: `SELECT ${colName} AS name, COUNT(*) AS n${extra} FROM visits WHERE day >= ? AND day <= ? GROUP BY ${colName} ORDER BY n DESC LIMIT ${limit}`,
+      args: [since, until],
     };
   };
   const [daily, ...rest] = await db.batch([
     { sql: `SELECT day, COUNT(*) AS visitors, SUM(is_return) AS back FROM visits
-            WHERE day >= ? GROUP BY day ORDER BY day DESC`, args: [since] },
+            WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day DESC`, args: [since, until] },
     ...names.map((n) => top(n)),
   ], "read");
   const body = { daily: daily.rows, ...Object.fromEntries(names.map((n, i) => [n, rest[i].rows])) };
 
   // Only the Dashboard asks for this: one total for the previous period, not every breakdown again
   if (url.searchParams.has("compare")) {
-    const before = new Date(Date.now() - (days * 2 - 1) * 864e5).toISOString().slice(0, 10);
+    const before = new Date(Date.parse(since) - length * 864e5).toISOString();
     const [prev, first, hourly] = await db.batch([
       { sql: `SELECT COUNT(*) AS visitors, COALESCE(SUM(is_return), 0) AS back FROM visits WHERE day >= ? AND day < ?`, args: [before, since] },
       "SELECT MIN(day) AS day FROM visits",
       { sql: `SELECT hour, COUNT(*) AS visitors, SUM(is_return) AS back FROM visits
-              WHERE day = ? AND hour IS NOT NULL GROUP BY hour`, args: [new Date().toISOString().slice(0, 10)] },
+              WHERE day = ? AND hour IS NOT NULL GROUP BY hour`, args: [since] },
     ], "read");
     body.prev = first.rows[0].day && first.rows[0].day <= before ? prev.rows[0] : null;
-    body.hourly = hourly.rows;
+    body.hourly = since === until ? hourly.rows : [];
   }
   seen.set(url.search, { at: Date.now(), body });
   return json(body);

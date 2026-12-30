@@ -262,7 +262,7 @@ export default function VideosPage() {
     if (videos.length === 0) return;
     const stamp = new Date().toISOString().slice(0, 10);
     const lines = [
-      `# Gerbon Movies video links — exported ${new Date().toISOString()}`,
+      `# Shortxx video links — exported ${new Date().toISOString()}`,
       `# ${videos.length} video(s)`,
       '',
       ...videos.map((v) => v.page_url || v.direct_url).filter(Boolean),
@@ -271,7 +271,7 @@ export default function VideosPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gerbon-videos-${stamp}.txt`;
+    a.download = `shortxx-videos-${stamp}.txt`;
     document.body.appendChild(a);
     a.click();
     a.remove();

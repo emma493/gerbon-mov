@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bash test/smoke.sh https://gerbonmovies.site
+# Usage: bash test/smoke.sh https://shortxx.live
 BASE="${1:?give the site address}"; fail=0
 check() { # name, expected status pattern, curl args...
   local name="$1" want="$2"; shift 2

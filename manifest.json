@@ -1,7 +1,7 @@
 {
-  "short_name": "Gerbon Movies",
-  "name": "Gerbon Movies - Hot Short Videos & Clips",
-  "description": "Watch trending short videos and stream live feeds on Gerbon Movies.",
+  "short_name": "Shortxx",
+  "name": "Shortxx - Hot Short Videos & Clips",
+  "description": "Watch trending short videos and stream live feeds on Shortxx.",
   "icons": [
     { "src": "/icons/app-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
     { "src": "/icons/app-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },

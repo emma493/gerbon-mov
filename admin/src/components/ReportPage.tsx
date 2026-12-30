@@ -1,19 +1,22 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import DateRangePicker from './DateRangePicker';
+import { useRange } from '../lib/dateRange';
+import { exact, short } from '../lib/format';
 import { Monitor, Smartphone, Tablet } from 'lucide-react';
 import { useData } from './report';
 import { WorldMap } from './WorldMap';
-import { Donut, Tree, Panel, Range, RankTable, Skeleton, StatCard, rangeName, type Row } from './ui';
+import { Donut, Tree, Panel, RankTable, Skeleton, StatCard, type Row } from './ui';
 
 type Kind = 'donut' | 'half' | 'tree' | 'podium' | 'tiles';
-type Props = { title: string; field: string; kind: Kind; label?: (n: string) => string; cell?: (n: string) => ReactNode; group?: (n: string) => string };
+type Props = { title: string; field: string; kind: Kind; label?: (n: string) => string; cell?: (n: string, host?: string) => ReactNode; group?: (n: string) => string };
 
 const nice = (n: string) => (n || 'unknown').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const ICONS: Record<string, typeof Monitor> = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
 
 export default function ReportPage({ title, field, kind, label = nice, cell, group }: Props) {
-  const [days, setDays] = useState(30);
+  const { label: period, query } = useRange();
   const [active, setActive] = useState('');
-  const { data, error } = useData<any>(`visitors?days=${days}`);
+  const { data, error } = useData<any>(`visitors?${query}`);
 
   const total: number = data?.daily.reduce((s: number, d: any) => s + d.visitors, 0) ?? 0;
   let rows: Row[] = [...(data?.[field] || [])].sort((a: Row, b: Row) => b.n - a.n);
@@ -34,11 +37,11 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-white text-[22px] font-extrabold">{title}</h1>
-        <Range days={days} set={setDays} />
+        <DateRangePicker />
       </div>
       {error && <p className="text-[#FF2B55] text-[13px]">Could not load: {error}</p>}
       {!data ? (!error && <Skeleton />) : !rows.length ? (
-        <Panel title="No visitors yet" sub={rangeName(days)}><p className="text-[#8B8B94] text-[13px]">Try a longer time range.</p></Panel>
+        <Panel title="No visitors yet" sub={period}><p className="text-[#8B8B94] text-[13px]">Try a longer time range.</p></Panel>
       ) : (
         <>
           <p className="rounded-[10px] bg-[#FF2B55]/10 p-3 text-[13px] text-white">{label(rows[0].name)} leads with {pct(rows[0].n)}% of your visitors.</p>
@@ -48,12 +51,12 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
             <StatCard label="Leader's visitors" value={rows[0].n} />
           </div>
           {(field === 'countries' || field === 'cities') && (
-            <Panel title="Map" sub={rangeName(days)}>
+            <Panel title="Map" sub={period}>
               <WorldMap rows={raw} cities={field === 'cities'} label={label} />
             </Panel>
           )}
           <div className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Breakdown" sub={rangeName(days)}>
+            <Panel title="Breakdown" sub={period}>
               {kind === 'donut' && <Donut {...chart} />}
               {kind === 'tree' && <Tree {...chart} />}
               {kind === 'half' && (
@@ -68,7 +71,7 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
                     <div key={i} className="flex-1 min-w-0">
                       <p className="truncate">{label(rows[i].name)}</p>
                       <div className="mt-1 rounded-t-[8px] bg-[#FF2B55] flex items-center justify-center font-bold" style={{ height: [160, 120, 90][i], opacity: [1, 0.75, 0.55][i] }}>#{i + 1}</div>
-                      <p className="mt-1">{rows[i].n.toLocaleString()}</p>
+                      <p className="mt-1"><span title={exact(rows[i].n)}>{short(rows[i].n)}</span></p>
                     </div>
                   ))}
                 </div>
@@ -89,8 +92,8 @@ export default function ReportPage({ title, field, kind, label = nice, cell, gro
                 </div>
               )}
             </Panel>
-            <Panel title="Ranking" sub={rangeName(days)}>
-              <RankTable rows={group ? raw : rows} total={total} label={label} cell={cell || label} active={active} setActive={setActive} file={title} />
+            <Panel title="Ranking" sub={period}>
+              <RankTable rows={group ? raw : rows} total={total} label={label} cell={cell ? (n) => cell(n, (raw as (Row & { host?: string })[]).find((r) => r.name === n)?.host) : label} active={active} setActive={setActive} file={title} />
             </Panel>
           </div>
         </>

@@ -18,6 +18,8 @@ Turso
 sec
 files
 files.zip
+gerbon-icons
+gerbon-icons.zip
 *.py
 *.md
 .localtest
